@@ -2,8 +2,8 @@
 
 GNOME Shell extension(s) that bring macOS-style ("Macintosh"/Notification
 Center era) floating widgets to the GNOME desktop: a clock, a GitHub
-contribution graph, a photo booth, and a calendar — translucent/blurred
-cards, inspired by macOS widget design.
+contribution graph, a photo booth, and a calendar — solid-color cards,
+inspired by macOS widget design.
 
 ## Environment
 
@@ -28,8 +28,8 @@ cards, inspired by macOS widget design.
   — same layer as desktop icons, behind normal windows. Not a
   slide-out panel, not `addChrome()` (that's the UI/overlay layer,
   above windows).
-- Blur is native `Shell.BlurEffect` only (`mode: Shell.BlurMode.BACKGROUND`)
-  — no dependency on "Blur My Shell" or any other extension.
+- Blur is dropped project-wide (see Visual design below) — cards are
+  solid-color, not translucent-over-blur.
 - Widgets are **freely draggable anywhere** on the desktop (always-live
   dragging, no separate "rearrange mode"); position persists to
   GSettings and is restored on login.
@@ -68,11 +68,18 @@ defaults:
 - Build order stays Clock → GitHub graph → Photo booth → Calendar; the
   design package's suggested Clock → Calendar → Graph → Photo was not
   adopted.
+- Blur is dropped entirely, project-wide; the design package's
+  "translucent surface, background blur always on, no opaque variant"
+  rule was not adopted. `Shell.BlurEffect` turned out to break on this
+  system in ways not worth continuing to chase (see `docs/design/DESIGN.md`
+  section 1) — cards are solid-color instead (`#1f1f1f` dark, `#f2f2f2`
+  light). Corner rounding still works, now via plain CSS `border-radius`
+  (no blur to fight with, so no custom mask/clip effect is needed either).
 
 Everything else in the design package (colors, typography, exact
-geometry, the clock's tick-ring coordinates, blur being always-on with
-no toggle, theme behavior) applies as specified and supersedes the
-original rougher `~/Pictures/inspo/` references for visual decisions.
+geometry, the clock's tick-ring coordinates, theme behavior) applies as
+specified and supersedes the original rougher `~/Pictures/inspo/`
+references for visual decisions.
 
 Two further user corrections after seeing the clock live, also recorded
 in `docs/design/DESIGN.md` section 7 directly:
@@ -95,6 +102,14 @@ in `docs/design/DESIGN.md` section 7 directly:
   forced explicitly in code (`widgets/clock.js`'s `_drawDigits`)
   rather than left to the CSS `font-family` cascade — CSS alone did
   not reliably apply it in testing.
+- Blur was dropped (see Visual design above) after `Shell.BlurEffect`
+  combined with corner rounding in ways that, on this system, either
+  left a visible artifact at the corners or silently stopped blurring
+  anything (two different custom masking/clip approaches were tried and
+  live-tested; the second one made the whole widget invisible on
+  restart). Cards are solid-color now — simpler, and there was no
+  further low-risk approach left to try without another live-test
+  round-trip.
 
 ## Commit convention
 

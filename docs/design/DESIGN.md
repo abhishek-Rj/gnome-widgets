@@ -15,6 +15,13 @@ The wallpaper in the PNGs is only a stand in so the translucent surface has some
 - One surface, one corner radius, one type scale for all four widgets.
 - The theme follows the system. Light and dark are both first class and share every measurement. Only colours change.
 - The surface is translucent and background blur is always on. There is no opaque or solid variant and no setting to turn blur off.
+  **Overridden, project-wide:** blur was dropped. `Shell.BlurEffect`
+  combined with corner rounding broke in two different ways on the
+  live system (a visible artifact at the corners, then — once that was
+  fixed — blur silently stopping and finally the whole widget going
+  invisible after a second fix attempt), so cards are solid-color
+  instead (`#1f1f1f` dark, `#f2f2f2` light) with no blur at all. See
+  `CLAUDE.md`'s Visual design section.
 - Content is minimal. The graph shows only dots. The clock shows only digits and ticks. No decorative labels, names or icons anywhere.
 
 ## 2. Theme behaviour

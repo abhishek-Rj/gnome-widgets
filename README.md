@@ -1,9 +1,9 @@
 # gnome-widgets
 
 macOS-style floating desktop widgets for GNOME Shell: a clock, a GitHub
-contribution graph, a photo booth, and a calendar — translucent, blurred
-cards that live directly on the desktop, always visible, at the same
-layer as desktop icons.
+contribution graph, a photo booth, and a calendar — solid-color cards
+that live directly on the desktop, always visible, at the same layer
+as desktop icons.
 
 > **Status:** early development. Foundation + Clock widget implemented;
 > GitHub graph, Photo booth, and Calendar are not started yet.
@@ -15,8 +15,9 @@ layer as desktop icons.
 - Widgets render as actors attached to GNOME Shell's background layer
   (`Main.layoutManager._backgroundGroup`), so they sit *behind* normal
   windows, like desktop icons — not in a slide-out panel.
-- Blur/translucency uses GNOME's native `Shell.BlurEffect` — no
-  dependency on "Blur My Shell" or any other extension.
+- Cards are solid-color, not blurred — `Shell.BlurEffect` broke in
+  combination with corner rounding on the dev system, so blur was
+  dropped (see `CLAUDE.md`).
 - Widgets are freely draggable anywhere on the desktop; position is
   persisted to GSettings and restored on login.
 - A central preferences panel (checkbox list) controls which widgets
