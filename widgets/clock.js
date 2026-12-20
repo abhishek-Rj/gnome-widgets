@@ -4,6 +4,8 @@ import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
+import { rectsOverlap } from '../lib/overlap.js';
+import { getOccupiedRects } from '../ui/ding.js';
 
 const DRAG_THRESHOLD_PX = 6;
 
@@ -95,8 +97,17 @@ export const ClockWidget = GObject.registerClass({
 
         if (this._dragging) {
             this._dragging = false;
+
             const [x, y] = actor.get_position();
-            this.emit('position-changed', x, y);
+            const candidateRect = { x, y, width: actor.get_width(), height: actor.get_height() };
+            const occupied = getOccupiedRects();
+            const collides = occupied.some(rect => rectsOverlap(candidateRect, rect));
+
+            if (collides) {
+                actor.set_position(this._actorStart[0], this._actorStart[1]);
+            } else {
+                this.emit('position-changed', x, y);
+            }
         }
 
         return Clutter.EVENT_STOP;
