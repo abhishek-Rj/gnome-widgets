@@ -11,7 +11,7 @@ import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
 import { formatClockTime, clockDigitFontSize } from '../lib/clockFormat.js';
 import { computeClockTicks } from '../lib/clockTicks.js';
-import { RoundedCornerMaskEffect } from '../ui/roundedCornerMask.js';
+import { RoundedClipEffect } from '../ui/roundedClipEffect.js';
 
 const DRAG_THRESHOLD_PX = 6;
 const CARD_SIZE = 168;
@@ -50,13 +50,11 @@ export const ClockWidget = GObject.registerClass({
             reactive: true,
             width: CARD_SIZE,
             height: CARD_SIZE,
-            // The CSS box-shadow's blur paints outside the actor's own
-            // 168x168 box, expanding its paint volume -- the round-mask
-            // shader below assumes the captured texture is exactly 168x168,
-            // so that overflow showed up as a faint square remnant at each
-            // corner instead of being clipped to the rounded shape. Clipping
-            // to the allocation keeps everything (shadow included) strictly
-            // inside the box this widget actually claims.
+            // Keeps the box-shadow's own blur from painting past this
+            // widget's declared 168x168 box. The round-clip effect below is
+            // the one that actually produces the rounded shape; this is a
+            // plain rectangular backstop so nothing (shadow included) ever
+            // extends past the square this widget claims in the first place.
             clip_to_allocation: true,
         });
 
@@ -69,19 +67,15 @@ export const ClockWidget = GObject.registerClass({
         this._face.connect('repaint', area => this._repaint(area));
         this.actor.add_child(this._face);
 
-        // Effects run in the order they're added, and each one's own
-        // continue_paint() is what invokes the next -- so the mask has to be
-        // added FIRST. Clutter.ShaderEffect is a Clutter.OffscreenEffect: its
-        // continue_paint() redirects painting into its own texture before
-        // handing off, so adding it first means blur's rectangular render
-        // (which otherwise paints straight to the pre-existing target) lands
-        // inside that texture too, where the rounding shader can clip it.
-        // Blur added first (the original order) let it paint unclipped
-        // before the mask ever got a chance to redirect anything, which
-        // showed up as a flat, sharp-edged square peeking out at each
-        // corner, underneath the correctly-rounded card content on top.
-        this._cornerMask = new RoundedCornerMaskEffect();
-        this.actor.add_effect_with_name('round-mask', this._cornerMask);
+        // A GPU clip region, not a shader mask: it has to be added FIRST so
+        // it can push its clip before blur paints, letting blur still write
+        // straight to the real framebuffer (where it can correctly sample
+        // "what's behind") while being physically unable to touch the
+        // corner pixels at all. See ui/roundedClipEffect.js for why the
+        // earlier shader-mask approach (which wrapped blur in its own
+        // offscreen texture) broke blur's own background sampling instead.
+        this._cornerClip = new RoundedClipEffect();
+        this.actor.add_effect_with_name('round-clip', this._cornerClip);
 
         this.actor.add_effect_with_name('blur', new Shell.BlurEffect({
             brightness: 0.6,
@@ -221,7 +215,7 @@ export const ClockWidget = GObject.registerClass({
 
     setCornerRadius(px) {
         this.actor.set_style(`border-radius: ${px}px;`);
-        this._cornerMask.setGeometry(CARD_SIZE, CARD_SIZE, px);
+        this._cornerClip.setGeometry(CARD_SIZE, CARD_SIZE, px);
         // The tick ring's own corner curvature has to track the live radius
         // too, or it visibly mismatches the card's actual rounded corner.
         this._ticks = computeClockTicks(px);
