@@ -83,8 +83,18 @@ in `docs/design/DESIGN.md` section 7 directly:
 - Digit font size is **not** trusted from the design package's fixed
   76px/64px numbers alone — the implementation measures the actual
   rendered text with the real installed font and shrinks it until it
-  clears the tick ring, since a fallback font (Barlow Condensed/Oswald
-  aren't installed on this machine yet) can be wider than assumed.
+  clears the tick ring, since the installed font can render wider than
+  assumed.
+- The tick ring's own corner curvature is **not** fixed at the design's
+  22px-radius assumption either — `lib/clockTicks.js`'s
+  `computeClockTicks(radius)` recomputes all 60 tick positions for
+  whatever corner-radius is live, since a mismatch between the card's
+  actual rounded corner and a fixed tick-ring corner showed up as
+  visibly wrong-angled ticks right at the corners.
+- The clock's digit font-family/weight (Barlow Condensed Bold) is
+  forced explicitly in code (`widgets/clock.js`'s `_drawDigits`)
+  rather than left to the CSS `font-family` cascade — CSS alone did
+  not reliably apply it in testing.
 
 ## Commit convention
 

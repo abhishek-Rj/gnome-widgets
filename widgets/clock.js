@@ -10,7 +10,7 @@ import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
 import { formatClockTime, clockDigitFontSize } from '../lib/clockFormat.js';
-import { CLOCK_TICKS } from '../lib/clockTicks.js';
+import { computeClockTicks } from '../lib/clockTicks.js';
 import { RoundedCornerMaskEffect } from '../ui/roundedCornerMask.js';
 
 const DRAG_THRESHOLD_PX = 6;
@@ -102,8 +102,8 @@ export const ClockWidget = GObject.registerClass({
         const elapsedSeconds = now.getSeconds();
         cr.setLineCap(Cairo.LineCap.ROUND);
 
-        for (let i = 0; i < CLOCK_TICKS.length; i++) {
-            const tick = CLOCK_TICKS[i];
+        for (let i = 0; i < this._ticks.length; i++) {
+            const tick = this._ticks[i];
             const elapsed = i < elapsedSeconds;
             const [r, g, b, a] = elapsed ? colors.on : colors.off;
             cr.setLineWidth(elapsed ? 2.25 : 1.5);
@@ -116,8 +116,22 @@ export const ClockWidget = GObject.registerClass({
 
     _drawDigits(cr, area, width, height, now) {
         const text = formatClockTime(now);
-        const baseFont = area.get_theme_node().get_font();
+        // CSS font-family on .gw-clock-label did not reliably come through
+        // get_theme_node().get_font() (confirmed live: digits kept rendering
+        // in the system sans fallback even with Barlow Condensed Bold
+        // installed well before the test), so the family/weight the user
+        // explicitly asked for -- this exact bundled file, bold only -- is
+        // forced here instead of trusted to the CSS cascade. Size still
+        // comes from the theme node's base font, copied per iteration below.
+        const baseFont = area.get_theme_node().get_font().copy();
+        baseFont.set_family('Barlow Condensed');
+        baseFont.set_weight(Pango.Weight.BOLD);
         const color = area.get_theme_node().get_foreground_color();
+
+        if (!this._loggedFont) {
+            this._loggedFont = true;
+            console.log(`gw-clock: forced font = "${baseFont.to_string()}"`);
+        }
 
         let size = clockDigitFontSize(now);
         let layout, textWidth, textHeight;
@@ -194,6 +208,10 @@ export const ClockWidget = GObject.registerClass({
     setCornerRadius(px) {
         this.actor.set_style(`border-radius: ${px}px;`);
         this._cornerMask.setGeometry(CARD_SIZE, CARD_SIZE, px);
+        // The tick ring's own corner curvature has to track the live radius
+        // too, or it visibly mismatches the card's actual rounded corner.
+        this._ticks = computeClockTicks(px);
+        this._face.queue_repaint();
     }
 
     setTheme(theme) {
