@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.gnome-widgets" path="/org/gnome/shell/extensions/gnome-widgets/">
+    <key name="clock-enabled" type="b">
+      <default>true</default>
+      <summary>Whether the clock widget is shown</summary>
+    </key>
+    <key name="clock-x" type="i">
+      <default>-1</default>
+      <summary>Clock widget x position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="clock-y" type="i">
+      <default>-1</default>
+      <summary>Clock widget y position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="corner-radius" type="i">
+      <range min="0" max="40"/>
+      <default>16</default>
+      <summary>Corner radius, in pixels, shared by every widget's card</summary>
+    </key>
+  </schema>
+</schemalist>

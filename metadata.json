@@ -1,0 +1,7 @@
+{
+  "uuid": "gnome-widgets@abhishekraj.xyz",
+  "name": "GNOME Widgets",
+  "description": "macOS-style desktop widgets",
+  "shell-version": ["51"],
+  "settings-schema": "org.gnome.shell.extensions.gnome-widgets"
+}
