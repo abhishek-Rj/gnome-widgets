@@ -6,7 +6,9 @@ import { ThemeWatcher } from './ui/theme.js';
 import { ClockWidget } from './widgets/clock.js';
 import { GithubGraphWidget } from './widgets/githubGraph.js';
 import { fetchContributionsHtml, loadCache, saveCache } from './ui/githubFetch.js';
-import { parseContributionsHtml, selectWindow, computeLevels, layoutGrid } from './lib/githubContributions.js';
+import {
+    parseContributionsHtml, selectWindow, computeLevels, layoutGrid, resolveRenderDays,
+} from './lib/githubContributions.js';
 
 const GITHUB_DEBOUNCE_MS = 800;
 const GITHUB_REFRESH_INTERVAL_SECONDS = 30 * 60;
@@ -95,14 +97,6 @@ export default class GnomeWidgetsExtension extends Extension {
             }
         });
 
-        // Render whatever's cached immediately, before any network round-trip.
-        const initialUsername = this._settings.get_string('github-username');
-        if (initialUsername) {
-            const cached = loadCache(initialUsername);
-            if (cached)
-                this._renderGithubGrid(cached.days);
-        }
-
         this._githubDebounceId = null;
         this._githubUsernameChangedId = this._settings.connect('changed::github-username', () => {
             if (this._githubDebounceId)
@@ -125,11 +119,10 @@ export default class GnomeWidgetsExtension extends Extension {
                 return GLib.SOURCE_CONTINUE;
             });
 
-        // Kick off a fetch immediately too -- a username already configured
-        // from a previous session shouldn't have to wait up to 30 minutes,
-        // or for the user to retype their username, before the real graph
-        // replaces whatever's cached (or the empty grid, if there's no
-        // cache yet either).
+        // This both renders whatever's cached immediately (or an empty
+        // grid if there's no username/cache yet) and kicks off a real
+        // fetch, so a username already configured from a previous session
+        // doesn't wait up to 30 minutes, or need retyping, for fresh data.
         this._refreshGithub();
     }
 
@@ -141,22 +134,39 @@ export default class GnomeWidgetsExtension extends Extension {
 
     async _refreshGithub() {
         const username = this._settings.get_string('github-username');
-        if (!username)
-            return;
 
         if (this._githubCancellable)
             this._githubCancellable.cancel();
-        this._githubCancellable = new Gio.Cancellable();
 
+        if (!username) {
+            this._githubCancellable = null;
+            this._renderGithubGrid([]);
+            return;
+        }
+
+        // Switch to this username's own cache (or an empty grid) right
+        // away, so a username change never leaves a *different* user's
+        // graph on screen while the real fetch is in flight or if it fails.
+        const cached = loadCache(username);
+        const cachedDays = cached ? cached.days : null;
+        this._renderGithubGrid(cachedDays ?? []);
+
+        this._githubCancellable = new Gio.Cancellable();
         try {
             const html = await fetchContributionsHtml(username, this._githubCancellable);
-            const days = parseContributionsHtml(html);
-            saveCache(username, days);
-            this._renderGithubGrid(days);
+            const parsedDays = parseContributionsHtml(html);
+            // A 200 response that parses to zero day cells means something
+            // went wrong upstream (markup change, interstitial, rate limit),
+            // not that the user really has none -- GitHub always emits a
+            // cell per day, even "No contributions" ones. Don't let that
+            // overwrite a good cache; resolveRenderDays falls back to it.
+            if (parsedDays.length > 0)
+                saveCache(username, parsedDays);
+            this._renderGithubGrid(resolveRenderDays(parsedDays, cachedDays));
         } catch (e) {
             // Network failure, bad username, or a cancelled request --
-            // leave whatever's already rendered (cache or empty grid)
-            // alone rather than clearing it.
+            // the cache-or-empty render above already reflects this
+            // username; leave it alone rather than clearing it further.
         }
     }
 
