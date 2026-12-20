@@ -1,14 +1,30 @@
 import St from 'gi://St';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
+import { exceedsDragThreshold } from '../lib/dragLogic.js';
 
-export class ClockWidget {
-    constructor(cornerRadius, theme) {
+const DRAG_THRESHOLD_PX = 6;
+
+export const ClockWidget = GObject.registerClass({
+    Signals: {
+        'position-changed': { param_types: [GObject.TYPE_INT, GObject.TYPE_INT] },
+    },
+}, class ClockWidget extends GObject.Object {
+    _init(cornerRadius, theme) {
+        super._init();
+
         this._themeClass = null;
+        this._grab = null;
+        this._dragging = false;
+        this._dragStart = null;
+        this._actorStart = null;
 
         this.actor = new St.Widget({
             style_class: 'gw-card',
             layout_manager: new St.BinLayout(),
+            reactive: true,
         });
 
         this._label = new St.Label({ style_class: 'gw-clock-label' });
@@ -28,6 +44,10 @@ export class ClockWidget {
             this._updateLabel();
             return GLib.SOURCE_CONTINUE;
         });
+
+        this._pressId = this.actor.connect('button-press-event', this._onButtonPress.bind(this));
+        this._motionId = this.actor.connect('motion-event', this._onMotion.bind(this));
+        this._releaseId = this.actor.connect('button-release-event', this._onButtonRelease.bind(this));
     }
 
     _updateLabel() {
@@ -36,6 +56,50 @@ export class ClockWidget {
         const mm = String(now.getMinutes()).padStart(2, '0');
         const ss = String(now.getSeconds()).padStart(2, '0');
         this._label.set_text(`${hh}:${mm}:${ss}`);
+    }
+
+    _onButtonPress(actor, event) {
+        if (event.get_button() !== Clutter.BUTTON_PRIMARY)
+            return Clutter.EVENT_PROPAGATE;
+
+        this._dragStart = event.get_coords();
+        this._actorStart = actor.get_position();
+        this._dragging = false;
+        this._grab = global.stage.grab(actor);
+        return Clutter.EVENT_STOP;
+    }
+
+    _onMotion(actor, event) {
+        if (!this._grab)
+            return Clutter.EVENT_PROPAGATE;
+
+        const [x, y] = event.get_coords();
+        const dx = x - this._dragStart[0];
+        const dy = y - this._dragStart[1];
+
+        if (!this._dragging && exceedsDragThreshold(dx, dy, DRAG_THRESHOLD_PX))
+            this._dragging = true;
+
+        if (this._dragging)
+            actor.set_position(this._actorStart[0] + dx, this._actorStart[1] + dy);
+
+        return Clutter.EVENT_STOP;
+    }
+
+    _onButtonRelease(actor, _event) {
+        if (!this._grab)
+            return Clutter.EVENT_PROPAGATE;
+
+        this._grab.dismiss();
+        this._grab = null;
+
+        if (this._dragging) {
+            this._dragging = false;
+            const [x, y] = actor.get_position();
+            this.emit('position-changed', x, y);
+        }
+
+        return Clutter.EVENT_STOP;
     }
 
     setCornerRadius(px) {
@@ -51,6 +115,9 @@ export class ClockWidget {
 
     destroy() {
         GLib.source_remove(this._timeoutId);
+        this.actor.disconnect(this._pressId);
+        this.actor.disconnect(this._motionId);
+        this.actor.disconnect(this._releaseId);
         this.actor.destroy();
     }
-}
+});
