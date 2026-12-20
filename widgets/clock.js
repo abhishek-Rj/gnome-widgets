@@ -7,17 +7,16 @@ import Cairo from 'gi://cairo';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
-import { formatClockTime } from '../lib/clockFormat.js';
+import { formatClockTime, clockDigitFontSize } from '../lib/clockFormat.js';
+import { CLOCK_TICKS } from '../lib/clockTicks.js';
 
 const DRAG_THRESHOLD_PX = 6;
-const CARD_SIZE = 160;
-const TICK_COUNT = 60;
-const TICK_LENGTH = 8;
-const TICK_MARGIN = 6;
+const CARD_SIZE = 168;
 
+// Exact tokens from docs/design/references/tokens.css.
 const TICK_COLOR = {
-    light: [0.3, 0.3, 0.3, 0.6],
-    dark: [0.9, 0.9, 0.9, 0.6],
+    light: { on: [0x17 / 255, 0x18 / 255, 0x1a / 255, 1], off: [0x17 / 255, 0x18 / 255, 0x1a / 255, 0.22] },
+    dark: { on: [0xf2 / 255, 0xf4 / 255, 0xf2 / 255, 1], off: [0xf2 / 255, 0xf4 / 255, 0xf2 / 255, 0.26] },
 };
 
 export const ClockWidget = GObject.registerClass({
@@ -62,41 +61,47 @@ export const ClockWidget = GObject.registerClass({
 
         this.setCornerRadius(cornerRadius);
         this.setTheme(theme);
-        this._updateLabel();
-
-        this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
-            this._updateLabel();
-            return GLib.SOURCE_CONTINUE;
-        });
+        this._updateClock();
+        this._scheduleNextMinute();
 
         this._pressId = this.actor.connect('button-press-event', this._onButtonPress.bind(this));
         this._motionId = this.actor.connect('motion-event', this._onMotion.bind(this));
         this._releaseId = this.actor.connect('button-release-event', this._onButtonRelease.bind(this));
     }
 
-    _updateLabel() {
-        this._label.set_text(formatClockTime(new Date()));
+    _updateClock() {
+        const now = new Date();
+        this._label.set_text(formatClockTime(now));
+        this._label.set_style(`font-size: ${clockDigitFontSize(now)}px;`);
+        this._ticks.queue_repaint();
+    }
+
+    _scheduleNextMinute() {
+        const secondsUntilNextMinute = 60 - new Date().getSeconds();
+        this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secondsUntilNextMinute, () => {
+            this._updateClock();
+            this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
+                this._updateClock();
+                return GLib.SOURCE_CONTINUE;
+            });
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _drawTicks(area) {
-        const [width, height] = area.get_surface_size();
         const cr = area.get_context();
-        const cx = width / 2;
-        const cy = height / 2;
-        const outerRadius = Math.min(width, height) / 2 - TICK_MARGIN;
-        const innerRadius = outerRadius - TICK_LENGTH;
-
-        const [r, g, b, a] = TICK_COLOR[this._theme === 'dark' ? 'dark' : 'light'];
-        cr.setLineWidth(2);
+        const colors = TICK_COLOR[this._theme === 'dark' ? 'dark' : 'light'];
+        const elapsedMinutes = new Date().getMinutes();
         cr.setLineCap(Cairo.LineCap.ROUND);
-        cr.setSourceRGBA(r, g, b, a);
 
-        for (let i = 0; i < TICK_COUNT; i++) {
-            const angle = (i / TICK_COUNT) * 2 * Math.PI;
-            const sin = Math.sin(angle);
-            const cos = Math.cos(angle);
-            cr.moveTo(cx + innerRadius * sin, cy - innerRadius * cos);
-            cr.lineTo(cx + outerRadius * sin, cy - outerRadius * cos);
+        for (let i = 0; i < CLOCK_TICKS.length; i++) {
+            const tick = CLOCK_TICKS[i];
+            const elapsed = i < elapsedMinutes;
+            const [r, g, b, a] = elapsed ? colors.on : colors.off;
+            cr.setLineWidth(elapsed ? 2.25 : 1.5);
+            cr.setSourceRGBA(r, g, b, a);
+            cr.moveTo(tick.x1, tick.y1);
+            cr.lineTo(tick.x2, tick.y2);
             cr.stroke();
         }
 

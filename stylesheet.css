@@ -1,18 +1,27 @@
+/* Shared widget surface. Colors are the exact tokens from
+   docs/design/references/tokens.css. Corner radius is left out here on
+   purpose -- it's the user's adjustable setting, applied inline per
+   widget via setCornerRadius(), not a fixed design constant. */
+
 .gw-card {
-    font-family: sans-serif;
+    font-family: "Inter", "Adwaita Sans", Cantarell, sans-serif;
 }
 
 .gw-theme-light .gw-card {
-    background-color: rgba(255, 255, 255, 0.55);
-    color: #1b1b1b;
+    background-color: rgba(255, 255, 255, 0.84);
+    color: #17181a;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.70),
+                0 8px 24px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .gw-theme-dark .gw-card {
-    background-color: rgba(30, 30, 30, 0.55);
-    color: #f2f2f2;
+    background-color: rgba(28, 30, 32, 0.72);
+    color: #f2f4f2;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+                0 8px 24px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.50);
 }
 
 .gw-clock-label {
-    font-size: 44px;
+    font-family: "Barlow Condensed", "Oswald", sans-serif;
     font-weight: bold;
 }
