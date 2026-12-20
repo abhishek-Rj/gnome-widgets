@@ -25,7 +25,7 @@ export const ClockWidget = GObject.registerClass({
 
         this.actor = new St.Widget({
             style_class: 'gw-card',
-            layout_manager: new St.BinLayout(),
+            layout_manager: new Clutter.BinLayout(),
             reactive: true,
         });
 

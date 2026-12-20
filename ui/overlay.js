@@ -1,9 +1,10 @@
 import St from 'gi://St';
+import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 export class OverlayManager {
     constructor() {
-        this._container = new St.Widget({ layout_manager: new St.FixedLayout() });
+        this._container = new St.Widget({ layout_manager: new Clutter.FixedLayout() });
         Main.layoutManager._backgroundGroup.add_child(this._container);
     }
 
