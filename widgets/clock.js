@@ -69,14 +69,25 @@ export const ClockWidget = GObject.registerClass({
         this._face.connect('repaint', area => this._repaint(area));
         this.actor.add_child(this._face);
 
+        // Effects run in the order they're added, and each one's own
+        // continue_paint() is what invokes the next -- so the mask has to be
+        // added FIRST. Clutter.ShaderEffect is a Clutter.OffscreenEffect: its
+        // continue_paint() redirects painting into its own texture before
+        // handing off, so adding it first means blur's rectangular render
+        // (which otherwise paints straight to the pre-existing target) lands
+        // inside that texture too, where the rounding shader can clip it.
+        // Blur added first (the original order) let it paint unclipped
+        // before the mask ever got a chance to redirect anything, which
+        // showed up as a flat, sharp-edged square peeking out at each
+        // corner, underneath the correctly-rounded card content on top.
+        this._cornerMask = new RoundedCornerMaskEffect();
+        this.actor.add_effect_with_name('round-mask', this._cornerMask);
+
         this.actor.add_effect_with_name('blur', new Shell.BlurEffect({
             brightness: 0.6,
             radius: 30,
             mode: Shell.BlurMode.BACKGROUND,
         }));
-
-        this._cornerMask = new RoundedCornerMaskEffect();
-        this.actor.add_effect_with_name('round-mask', this._cornerMask);
 
         this.setCornerRadius(cornerRadius);
         this.setTheme(theme);
