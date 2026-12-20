@@ -5,15 +5,22 @@ import { OverlayManager } from './ui/overlay.js';
 import { ThemeWatcher } from './ui/theme.js';
 import { ClockWidget } from './widgets/clock.js';
 import { GithubGraphWidget } from './widgets/githubGraph.js';
+import { PhotoBoothWidget } from './widgets/photoBooth.js';
 import { fetchContributionsHtml, loadCache, saveCache } from './ui/githubFetch.js';
 import {
     parseContributionsHtml, selectWindow, computeLevels, layoutGrid, resolveRenderDays,
 } from './lib/githubContributions.js';
+import { listPhotoFiles } from './ui/photoLibrary.js';
+import { getThumbnail } from './ui/photoThumbnails.js';
+import { pickNextPhoto } from './lib/photoRotation.js';
 
 const GITHUB_DEBOUNCE_MS = 800;
 const GITHUB_REFRESH_INTERVAL_SECONDS = 30 * 60;
 const GITHUB_DEFAULT_X = 40;
 const GITHUB_DEFAULT_Y = 228;
+const PHOTO_DEFAULT_X = 224;
+const PHOTO_DEFAULT_Y = 40;
+const PHOTO_ROTATION_INTERVAL_SECONDS = 15;
 
 export default class GnomeWidgetsExtension extends Extension {
     enable() {
@@ -34,12 +41,22 @@ export default class GnomeWidgetsExtension extends Extension {
             githubY = GITHUB_DEFAULT_Y;
         }
 
+        let photoX = this._settings.get_int('photo-x');
+        let photoY = this._settings.get_int('photo-y');
+        if (photoX < 0 || photoY < 0) {
+            photoX = PHOTO_DEFAULT_X;
+            photoY = PHOTO_DEFAULT_Y;
+        }
+
         this._overlay = new OverlayManager();
         this._clock = new ClockWidget(radius, 'light');
         this._github = new GithubGraphWidget(radius, 'light');
+        this._photo = new PhotoBoothWidget(radius, 'light');
+        this._currentPhotoPath = null;
         this._theme = new ThemeWatcher(theme => {
             this._clock.setTheme(theme);
             this._github.setTheme(theme);
+            this._photo.setTheme(theme);
         });
 
         this._clockVisible = this._settings.get_boolean('clock-enabled');
@@ -49,6 +66,10 @@ export default class GnomeWidgetsExtension extends Extension {
         this._githubVisible = this._settings.get_boolean('github-enabled');
         if (this._githubVisible)
             this._overlay.addWidget(this._github.actor, githubX, githubY);
+
+        this._photoVisible = this._settings.get_boolean('photo-enabled');
+        if (this._photoVisible)
+            this._overlay.addWidget(this._photo.actor, photoX, photoY);
 
         this._positionChangedId = this._clock.connect('position-changed', (_clock, px, py) => {
             this._settings.set_int('clock-x', px);
@@ -60,10 +81,16 @@ export default class GnomeWidgetsExtension extends Extension {
             this._settings.set_int('github-y', py);
         });
 
+        this._photoPositionChangedId = this._photo.connect('position-changed', (_photo, px, py) => {
+            this._settings.set_int('photo-x', px);
+            this._settings.set_int('photo-y', py);
+        });
+
         this._radiusChangedId = this._settings.connect('changed::corner-radius', () => {
             const newRadius = this._settings.get_int('corner-radius');
             this._clock.setCornerRadius(newRadius);
             this._github.setCornerRadius(newRadius);
+            this._photo.setCornerRadius(newRadius);
         });
 
         this._enabledChangedId = this._settings.connect('changed::clock-enabled', () => {
@@ -97,6 +124,22 @@ export default class GnomeWidgetsExtension extends Extension {
             }
         });
 
+        this._photoEnabledChangedId = this._settings.connect('changed::photo-enabled', () => {
+            const enabled = this._settings.get_boolean('photo-enabled');
+            if (enabled === this._photoVisible)
+                return;
+
+            this._photoVisible = enabled;
+            if (enabled) {
+                const px = this._settings.get_int('photo-x');
+                const py = this._settings.get_int('photo-y');
+                this._overlay.addWidget(this._photo.actor,
+                    px < 0 ? PHOTO_DEFAULT_X : px, py < 0 ? PHOTO_DEFAULT_Y : py);
+            } else {
+                this._overlay.removeWidget(this._photo.actor);
+            }
+        });
+
         this._githubDebounceId = null;
         this._githubUsernameChangedId = this._settings.connect('changed::github-username', () => {
             if (this._githubDebounceId)
@@ -124,6 +167,43 @@ export default class GnomeWidgetsExtension extends Extension {
         // fetch, so a username already configured from a previous session
         // doesn't wait up to 30 minutes, or need retyping, for fresh data.
         this._refreshGithub();
+
+        this._photoRotationTimerId = GLib.timeout_add_seconds(
+            GLib.PRIORITY_DEFAULT, PHOTO_ROTATION_INTERVAL_SECONDS, () => {
+                this._rotatePhoto();
+                return GLib.SOURCE_CONTINUE;
+            });
+
+        // Same reasoning as the GitHub graph above: render immediately
+        // rather than leaving the widget blank for up to 15 seconds.
+        this._rotatePhoto();
+    }
+
+    _rotatePhoto() {
+        const files = listPhotoFiles();
+        const picked = pickNextPhoto(files.map(f => f.path), this._currentPhotoPath);
+
+        if (picked === null) {
+            this._photo.showEmpty();
+            this._currentPhotoPath = null;
+            return;
+        }
+
+        if (picked === this._currentPhotoPath)
+            return;
+
+        const entry = files.find(f => f.path === picked);
+        const pixbuf = getThumbnail(entry.path, entry.mtimeSeconds);
+        if (pixbuf === null) {
+            // Corrupt/undecodable file -- leave the current photo showing
+            // and leave _currentPhotoPath unchanged, so the next tick's
+            // pickNextPhoto treats this file as excludable and tries a
+            // different one rather than looping on the same pick.
+            return;
+        }
+
+        this._photo.setPhoto(pixbuf);
+        this._currentPhotoPath = picked;
     }
 
     _renderGithubGrid(days) {
@@ -181,11 +261,15 @@ export default class GnomeWidgetsExtension extends Extension {
         this._githubUsernameChangedId = null;
         this._settings.disconnect(this._githubRefreshNonceChangedId);
         this._githubRefreshNonceChangedId = null;
+        this._settings.disconnect(this._photoEnabledChangedId);
+        this._photoEnabledChangedId = null;
 
         this._clock.disconnect(this._positionChangedId);
         this._positionChangedId = null;
         this._github.disconnect(this._githubPositionChangedId);
         this._githubPositionChangedId = null;
+        this._photo.disconnect(this._photoPositionChangedId);
+        this._photoPositionChangedId = null;
 
         if (this._githubDebounceId) {
             GLib.source_remove(this._githubDebounceId);
@@ -193,6 +277,8 @@ export default class GnomeWidgetsExtension extends Extension {
         }
         GLib.source_remove(this._githubRefreshTimerId);
         this._githubRefreshTimerId = null;
+        GLib.source_remove(this._photoRotationTimerId);
+        this._photoRotationTimerId = null;
 
         if (this._githubCancellable) {
             this._githubCancellable.cancel();
@@ -202,14 +288,18 @@ export default class GnomeWidgetsExtension extends Extension {
         this._theme.destroy();
         this._clock.destroy();
         this._github.destroy();
+        this._photo.destroy();
         this._overlay.destroy();
 
         this._theme = null;
         this._clock = null;
         this._github = null;
+        this._photo = null;
         this._overlay = null;
         this._settings = null;
         this._clockVisible = null;
         this._githubVisible = null;
+        this._photoVisible = null;
+        this._currentPhotoPath = null;
     }
 }
