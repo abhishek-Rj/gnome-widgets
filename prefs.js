@@ -17,6 +17,25 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         widgetsGroup.add(clockRow);
         settings.bind('clock-enabled', clockRow, 'active', Gio.SettingsBindFlags.DEFAULT);
 
+        const githubRow = new Adw.SwitchRow({ title: 'GitHub' });
+        widgetsGroup.add(githubRow);
+        settings.bind('github-enabled', githubRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const githubGroup = new Adw.PreferencesGroup({ title: 'GitHub' });
+        page.add(githubGroup);
+
+        const usernameRow = new Adw.EntryRow({ title: 'Username' });
+        githubGroup.add(usernameRow);
+        settings.bind('github-username', usernameRow, 'text', Gio.SettingsBindFlags.DEFAULT);
+
+        const refreshRow = new Adw.ActionRow({ title: 'Refresh now' });
+        const refreshButton = new Gtk.Button({ label: 'Refresh now', valign: Gtk.Align.CENTER });
+        refreshButton.connect('clicked', () => {
+            settings.set_int('github-refresh-nonce', settings.get_int('github-refresh-nonce') + 1);
+        });
+        refreshRow.add_suffix(refreshButton);
+        githubGroup.add(refreshRow);
+
         const appearanceGroup = new Adw.PreferencesGroup({ title: 'Appearance' });
         page.add(appearanceGroup);
 

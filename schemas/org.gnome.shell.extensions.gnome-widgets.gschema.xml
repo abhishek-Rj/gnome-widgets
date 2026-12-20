@@ -18,5 +18,25 @@
       <default>16</default>
       <summary>Corner radius, in pixels, shared by every widget's card</summary>
     </key>
+    <key name="github-enabled" type="b">
+      <default>false</default>
+      <summary>Whether the GitHub contribution graph widget is shown</summary>
+    </key>
+    <key name="github-x" type="i">
+      <default>-1</default>
+      <summary>GitHub graph widget x position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="github-y" type="i">
+      <default>-1</default>
+      <summary>GitHub graph widget y position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="github-username" type="s">
+      <default>''</default>
+      <summary>GitHub username whose public contribution graph is shown</summary>
+    </key>
+    <key name="github-refresh-nonce" type="i">
+      <default>0</default>
+      <summary>Bumped by the prefs "Refresh now" button to request an immediate re-fetch</summary>
+    </key>
   </schema>
 </schemalist>
