@@ -56,7 +56,7 @@
 **Interfaces:**
 - Produces: `isImageFile(filename) -> boolean`, `pickNextPhoto(files: string[], currentFile: string|null, random?: () => number) -> string|null`, `computeCoverLayout(srcW, srcH, boxW, boxH) -> {width, height, x, y}`, `photoInnerRadius(outerRadius: number) -> number`, `photoThumbnailFileName(sourcePath: string, mtimeSeconds: number) -> string` — all names/signatures later tasks depend on exactly.
 
-- [ ] **Step 1: Write the failing tests for `isImageFile`**
+- [x] **Step 1: Write the failing tests for `isImageFile`**
 
 ```js
 import { test } from 'node:test';
@@ -74,21 +74,21 @@ test('rejects non-image extensions and extensionless names', () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 Run: `node --test lib/photoRotation.test.js`
 Expected: FAIL — `photoRotation.js` does not exist / `isImageFile` is not exported.
 
-- [ ] **Step 3: Implement `isImageFile`**
+- [x] **Step 3: Implement `isImageFile`**
 
 `/\.(png|jpe?g|webp|gif|bmp)$/i.test(filename)`.
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `node --test lib/photoRotation.test.js`
 Expected: PASS.
 
-- [ ] **Step 5: Write the failing tests for `pickNextPhoto`**
+- [x] **Step 5: Write the failing tests for `pickNextPhoto`**
 
 ```js
 test('returns null for an empty file list', () => {
@@ -116,13 +116,13 @@ test('never repeats the current file under real randomness, over many trials', (
 });
 ```
 
-- [ ] **Step 6: Run to verify it fails, then implement `pickNextPhoto`**
+- [x] **Step 6: Run to verify it fails, then implement `pickNextPhoto`**
 
 `files.length === 0` returns `null`. Otherwise build `candidates = files.length > 1 ? files.filter(f => f !== currentFile) : files`, then return `candidates[Math.floor(random() * candidates.length)]`, defaulting the `random` parameter to `Math.random`.
 
 Run: `node --test lib/photoRotation.test.js` — expect PASS.
 
-- [ ] **Step 7: Write the failing tests for `computeCoverLayout`**
+- [x] **Step 7: Write the failing tests for `computeCoverLayout`**
 
 ```js
 test('a wider-than-box source scales to cover height and centers horizontally', () => {
@@ -138,13 +138,13 @@ test('a source already matching the box needs no crop', () => {
 });
 ```
 
-- [ ] **Step 8: Run to verify it fails, then implement `computeCoverLayout`**
+- [x] **Step 8: Run to verify it fails, then implement `computeCoverLayout`**
 
 `scale = Math.max(boxW / srcW, boxH / srcH)`; `width = srcW * scale`, `height = srcH * scale`; `x = (boxW - width) / 2`, `y = (boxH - height) / 2`.
 
 Run: `node --test lib/photoRotation.test.js` — expect PASS.
 
-- [ ] **Step 9: Write the failing tests for `photoInnerRadius`**
+- [x] **Step 9: Write the failing tests for `photoInnerRadius`**
 
 ```js
 test('matches DESIGN.md\'s own worked example (22 outer -> 16 inner)', () => {
@@ -157,13 +157,13 @@ test('clamps at zero rather than going negative for a small outer radius', () =>
 });
 ```
 
-- [ ] **Step 10: Run to verify it fails, then implement `photoInnerRadius`**
+- [x] **Step 10: Run to verify it fails, then implement `photoInnerRadius`**
 
 `Math.max(0, outerRadius - 6)`.
 
 Run: `node --test lib/photoRotation.test.js` — expect PASS.
 
-- [ ] **Step 11: Write the failing tests for `photoThumbnailFileName`**
+- [x] **Step 11: Write the failing tests for `photoThumbnailFileName`**
 
 ```js
 test('produces a deterministic, path-derived cache filename', () => {
@@ -179,7 +179,7 @@ test('different source paths produce different filenames', () => {
 });
 ```
 
-- [ ] **Step 12: Run to verify it fails, then implement `photoThumbnailFileName`**
+- [x] **Step 12: Run to verify it fails, then implement `photoThumbnailFileName`**
 
 Plain dependency-free FNV-1a over the source path (must work identically under Node and GJS — no `node:crypto`, which GJS's module loader can't resolve):
 
@@ -200,7 +200,7 @@ export function photoThumbnailFileName(sourcePath, mtimeSeconds) {
 
 Run: `node --test lib/photoRotation.test.js` — expect PASS.
 
-- [ ] **Step 13: Run the whole lib suite and commit**
+- [x] **Step 13: Run the whole lib suite and commit**
 
 Run: `node --test lib/`
 Expected: PASS, all prior suites plus this one's new tests.
@@ -221,16 +221,16 @@ git commit -m "add: pure rotation/cover-crop/radius/hash logic for the photo boo
 - Consumes: Task 1's `isImageFile(filename)`.
 - Produces: `listPhotoFiles() -> Array<{path: string, mtimeSeconds: number}>`, used by Task 6.
 
-- [ ] **Step 1: Implement `listPhotoFiles()`**
+- [x] **Step 1: Implement `listPhotoFiles()`**
 
 No automated test (GI-dependent `Gio.File` code, matching `ui/ding.js`'s own untested-GI-code precedent). Mirror `ui/ding.js`'s `getOccupiedRects()` shape exactly: resolve `~/Pictures/gallery` via `GLib.build_filenamev([GLib.get_home_dir(), 'Pictures', 'gallery'])`, `Gio.File.new_for_path(...).enumerate_children('standard::name,standard::type,time::modified', Gio.FileQueryInfoFlags.NONE, null)`, iterate with `enumerator.next_file(null)`, skip anything where `info.get_file_type() !== Gio.FileType.REGULAR`, skip names where `isImageFile(name)` is false, and push `{ path: GLib.build_filenamev([folderPath, name]), mtimeSeconds: info.get_attribute_uint64('time::modified') }`. Wrap the whole body in the same blanket try/catch returning `[]` on any failure (missing folder, permission error) as `ui/ding.js` uses.
 
-- [ ] **Step 2: Manually verify against the real folder**
+- [x] **Step 2: Manually verify against the real folder**
 
 Run a one-off `gjs` script (or `gnome-extensions-cli`-free equivalent) calling `listPhotoFiles()` against the live `~/Pictures/gallery` (currently empty) and confirm it returns `[]` with no exception; temporarily copy one existing photo into that folder, re-run, confirm it appears with a plausible `mtimeSeconds`; remove the temporary copy afterward.
 Expected: empty folder → `[]`; folder with one photo → one entry; no exception either way.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add ui/photoLibrary.js
@@ -248,7 +248,7 @@ git commit -m "add: list image files in the photo booth's gallery folder"
 - Consumes: Task 1's `photoThumbnailFileName(sourcePath, mtimeSeconds)`.
 - Produces: `getThumbnail(path: string, mtimeSeconds: number) -> GdkPixbuf.Pixbuf | null`, used by Task 6.
 
-- [ ] **Step 1: Implement `getThumbnail(path, mtimeSeconds)`**
+- [x] **Step 1: Implement `getThumbnail(path, mtimeSeconds)`**
 
 No automated test (GdkPixbuf/Gio-dependent). Mirror `ui/githubFetch.js`'s `loadCache`/`saveCache` cache-dir convention: cache directory
 `GLib.build_filenamev([GLib.get_user_cache_dir(), 'gnome-widgets', 'photo-thumbs'])`, created with `make_directory_with_parents(null)` inside its own try/catch (already-exists is not an error, matching `ui/githubFetch.js`'s `saveCache`). Cache file path is that directory plus `photoThumbnailFileName(path, mtimeSeconds)`.
@@ -257,17 +257,17 @@ No automated test (GdkPixbuf/Gio-dependent). Mirror `ui/githubFetch.js`'s `loadC
 - Otherwise, `GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 320, 320, true)`, `pixbuf.savev(cachePath, 'png', [], [])`, return the pixbuf.
 - Wrap the whole function body in one try/catch returning `null` on any failure (corrupt source file, unreadable cache dir) — a `null` result means "treat this photo as absent for this rotation," per the Review Focus item on corrupt files.
 
-- [ ] **Step 2: Manually verify cold-miss and warm-hit timing**
+- [x] **Step 2: Manually verify cold-miss and warm-hit timing**
 
 Using a real large photo (not one of the tiny test fixtures — a genuine multi-megabyte phone photo, to match the Global Constraints' benchmarked worst case): call `getThumbnail` once (cold — expect it to take roughly the 400-600ms range already measured for a full decode, since this is the one-time cost) and confirm the cache file now exists at the expected path; call it again with the same arguments (warm) and confirm it returns quickly (tens of ms, not hundreds) by timing both calls with `GLib.get_monotonic_time()`.
 Expected: cold call succeeds and creates the cache file; warm call is at least an order of magnitude faster than the cold call.
 
-- [ ] **Step 3: Manually verify the corrupt-file case**
+- [x] **Step 3: Manually verify the corrupt-file case**
 
 Call `getThumbnail` against a path that exists but isn't a real image (e.g. a renamed text file with a `.jpg` name) and confirm it returns `null` rather than throwing.
 Expected: `null`, no exception.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add ui/photoThumbnails.js
@@ -291,7 +291,7 @@ git commit -m "add: disk-cached photo thumbnails, decoding each unique photo onl
   - `.setCornerRadius(px)`, `.setTheme(theme)`, `.destroy()` — same contracts as the sibling widgets'.
   - `'position-changed'` signal, `(x: int, y: int)` — same contract as the sibling widgets'.
 
-- [ ] **Step 1: Implement `widgets/photoBooth.js`**
+- [x] **Step 1: Implement `widgets/photoBooth.js`**
 
 No automated test (GObject/Clutter/Cogl widget code, same as `widgets/clock.js` and `widgets/githubGraph.js` themselves). Copy their actor setup, drag/motion/release handlers (`exceedsDragThreshold`, `rectsOverlap`, `getOccupiedRects`), `setCornerRadius`/`setTheme`/`destroy` shape verbatim, with `CARD_WIDTH = CARD_HEIGHT = 168`.
 
@@ -300,12 +300,12 @@ Inside the card, a child `St.Widget` ("photoBox") sized 156x156, positioned at `
 - `setPhoto(pixbuf)`: compute `{width, height, x, y}` via `computeCoverLayout(pixbuf.width, pixbuf.height, 156, 156)`. Build the image content for the *inactive* layer using the verified call chain from Global Constraints (`St.ImageContent.new_with_preferred_size` + `set_bytes`, using `Cogl.PixelFormat.RGB_888` or `RGBA_8888` depending on `pixbuf.get_has_alpha()`), `set_content()` it onto that layer, `set_size`/`set_position` that layer from the computed layout. Ease the inactive layer's opacity from 0 to 255 over 400ms (`Clutter.AnimationMode.EASE_IN_OUT_QUAD`) while easing the currently-active layer's opacity from 255 to 0 over the same duration, then swap which layer is tracked as active.
 - `showEmpty()`: ease both layers' opacity to 0 over 400ms (leaves just the card's `.gw-card` background showing, no special placeholder).
 
-- [ ] **Step 2: Verify the lib suite is still green**
+- [x] **Step 2: Verify the lib suite is still green**
 
 Run: `node --test lib/`
 Expected: PASS (this task adds no `lib/` code; run anyway as a regression check before committing GI code that can't itself be tested this way).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add widgets/photoBooth.js
@@ -323,7 +323,7 @@ git commit -m "add: photo booth widget rendering and cross-fade"
 **Interfaces:**
 - Produces: GSettings keys `photo-enabled` (bool, default `false`), `photo-x` / `photo-y` (int, default `-1`) — names Task 6 depends on exactly.
 
-- [ ] **Step 1: Add the schema keys**
+- [x] **Step 1: Add the schema keys**
 
 ```xml
 <key name="photo-enabled" type="b">
@@ -340,20 +340,20 @@ git commit -m "add: photo booth widget rendering and cross-fade"
 </key>
 ```
 
-- [ ] **Step 2: Verify the schema still compiles**
+- [x] **Step 2: Verify the schema still compiles**
 
 Run: `glib-compile-schemas --dry-run schemas/`
 Expected: exit 0, no errors.
 
-- [ ] **Step 3: Add a "Photo booth" row to `prefs.js`**
+- [x] **Step 3: Add a "Photo booth" row to `prefs.js`**
 
 In the existing "Widgets" group, after the GitHub row, add a `photo` `Adw.SwitchRow` titled "Photo booth" the same way the clock/github rows are added: `settings.bind('photo-enabled', photoRow, 'active', Gio.SettingsBindFlags.DEFAULT)`. No new `Adw.PreferencesGroup` — unlike GitHub, this widget has no folder or interval field to hold one.
 
-- [ ] **Step 4: Manually verify**
+- [x] **Step 4: Manually verify**
 
 Recompile the schema (`glib-compile-schemas schemas/`) and round-trip `photo-enabled` through the real compiled schema via `gsettings --schemadir schemas set/get` (same mechanism `settings.bind()` uses), confirming it persists and resets to its `false` default — same verification shape used for the GitHub widget's username field.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add schemas/*.gschema.xml prefs.js
@@ -370,30 +370,30 @@ git commit -m "add: photo booth widget toggle to preferences"
 **Interfaces:**
 - Consumes: `PhotoBoothWidget` (Task 4), `listPhotoFiles` (Task 2), `getThumbnail` (Task 3), `pickNextPhoto` (Task 1), the GSettings keys from Task 5.
 
-- [ ] **Step 1: Construct the widget and wire enabled/visibility/position/corner-radius/theme**
+- [x] **Step 1: Construct the widget and wire enabled/visibility/position/corner-radius/theme**
 
 In `enable()`, alongside the existing clock and GitHub setup: construct `this._photo = new PhotoBoothWidget(radius, theme)`. Add/remove its actor to `this._overlay` based on `photo-enabled`, using the `(224, 40)` fallback position when `photo-x`/`photo-y` are `-1` — mirroring the existing enabled/visibility/position-changed wiring blocks with `clock`/`github` → `photo`. Extend the `corner-radius`-changed and theme-watcher callbacks to also call `this._photo.setCornerRadius(...)` / `this._photo.setTheme(...)`.
 
-- [ ] **Step 2: The rotation tick**
+- [x] **Step 2: The rotation tick**
 
 A method `_rotatePhoto()`: calls `listPhotoFiles()`, then `pickNextPhoto(files.map(f => f.path), this._currentPhotoPath)`.
 - If the result is `null`: call `this._photo.showEmpty()`, set `this._currentPhotoPath = null`.
 - If the result equals `this._currentPhotoPath`: do nothing (the Review Focus single-photo case — no re-decode, no re-fade).
 - Otherwise: find that file's `mtimeSeconds` from the `listPhotoFiles()` result, call `getThumbnail(path, mtimeSeconds)`; if it returns a pixbuf, call `this._photo.setPhoto(pixbuf)` and set `this._currentPhotoPath = path`; if it returns `null` (corrupt file), leave the currently-shown photo alone and leave `this._currentPhotoPath` unchanged, so the *next* tick's `pickNextPhoto` call treats this still-current file as excludable and tries a different one.
 
-- [ ] **Step 3: Start the timer and render immediately**
+- [x] **Step 3: Start the timer and render immediately**
 
 `this._photoRotationTimerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 15, () => { this._rotatePhoto(); return GLib.SOURCE_CONTINUE; })`, and call `this._rotatePhoto()` once more directly at the end of `enable()` so the first photo (or the empty frame) appears immediately rather than after the first 15-second wait.
 
-- [ ] **Step 4: Clean teardown in `disable()`**
+- [x] **Step 4: Clean teardown in `disable()`**
 
 `GLib.source_remove(this._photoRotationTimerId)`, disconnect the photo `position-changed` and `photo-enabled`-changed signal handlers, `destroy()` the widget — mirroring the existing clock/GitHub teardown exactly, so a disable/enable cycle or a GNOME Shell restart never leaves a dangling timer.
 
-- [ ] **Step 5: Manually verify end-to-end**
+- [x] **Step 5: Manually verify end-to-end**
 
 Log out and back in (per this project's established need for a full session restart to pick up extension code changes). With the gallery folder populated for this test: confirm (a) with an empty gallery, the card shows just the frame; (b) with exactly one photo, it shows once and stays static — no visible re-fade every 15 seconds (watch for at least 30 seconds); (c) with two or more photos, it rotates every 15 seconds without ever showing the same photo twice in a row; (d) picking a real large (multi-MB) photo for the first time does not produce a multi-second freeze of the whole desktop, and that same photo appearing again later is visibly instant (cache hit).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add extension.js

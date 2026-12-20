@@ -45,7 +45,7 @@
 **Interfaces:**
 - Produces: `parseContributionsHtml(html: string) -> Array<{date: string, count: number}>`, ascending by date.
 
-- [ ] **Step 1: Create the test fixture**
+- [x] **Step 1: Create the test fixture**
 
 Save a trimmed but real excerpt of GitHub's actual markup to
 `lib/fixtures/contributions-sample.html` (this is real markup fetched
@@ -61,7 +61,7 @@ pairs covering: a double-digit count (`26 contributions on January
 18th.`), a single-digit count, and one zero-count day (`No contributions
 on March 9th.`, `data-date="2026-03-09"`).
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```js
 import { test } from 'node:test';
@@ -98,12 +98,12 @@ test('returns an empty array for HTML with no day cells', () => {
 });
 ```
 
-- [ ] **Step 3: Run tests to verify they fail**
+- [x] **Step 3: Run tests to verify they fail**
 
 Run: `node --test lib/githubContributions.test.js`
 Expected: FAIL with "parseContributionsHtml is not a function" (or similar — the module doesn't exist yet).
 
-- [ ] **Step 4: Implement `parseContributionsHtml(html)` in `lib/githubContributions.js`**
+- [x] **Step 4: Implement `parseContributionsHtml(html)` in `lib/githubContributions.js`**
 
 Two-pass regex extraction, since the date and the count live in
 different elements joined only by id: first collect every
@@ -115,12 +115,12 @@ when the text starts with "No contributions". Join the two passes by
 that id, and sort the result ascending by `date` (plain string sort is
 correct for `YYYY-MM-DD`).
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 Run: `node --test lib/githubContributions.test.js`
 Expected: PASS, 4/4.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add lib/githubContributions.js lib/githubContributions.test.js lib/fixtures/contributions-sample.html
@@ -142,7 +142,7 @@ git commit -m "add: parse GitHub's public contributions page into day/count pair
   - `computeLevels(windowDays: Array<{date, count}>) -> Array<{date, count, level}>` — same length and order as input.
   - `layoutGrid(leveledWindow: Array<{date, count, level}>, todayIso: string) -> Array<Array<{date, count, level} | null>>` — shape `[16][7]`, column `c` holds `leveledWindow[c*7 .. c*7+7)`, row `r` within a column is day-of-week `r` (0 = Sunday). Any entry whose `date` is lexicographically greater than `todayIso` becomes `null`.
 
-- [ ] **Step 1: Write the failing tests for `selectWindow`**
+- [x] **Step 1: Write the failing tests for `selectWindow`**
 
 ```js
 test('selectWindow returns exactly 112 entries for 16 weeks', () => {
@@ -164,7 +164,7 @@ test('selectWindow fills in count 0 for dates missing from the input', () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify failure, then implement `selectWindow`**
+- [x] **Step 2: Run to verify failure, then implement `selectWindow`**
 
 Run: `node --test lib/githubContributions.test.js` — expect FAIL (not
 defined). Implement using date math on `new Date(todayIso + 'T00:00:00Z')`
@@ -175,7 +175,7 @@ consecutive UTC dates forward, formatting each back to `YYYY-MM-DD` and
 looking it up in a `Map` built from `days`.
 Run again: expect PASS.
 
-- [ ] **Step 3: Write the failing tests for `computeLevels`**
+- [x] **Step 3: Write the failing tests for `computeLevels`**
 
 ```js
 test('a day with count 0 is always level 0', () => {
@@ -203,7 +203,7 @@ test('extreme skew still spans multiple levels', () => {
 });
 ```
 
-- [ ] **Step 4: Run to verify failure, then implement `computeLevels`**
+- [x] **Step 4: Run to verify failure, then implement `computeLevels`**
 
 Run: expect FAIL. Implement: collect `nonZero = windowDays.map(d =>
 d.count).filter(c => c > 0).sort((a, b) => a - b)`. If `nonZero.length
@@ -212,7 +212,7 @@ d.count).filter(c => c > 0).sort((a, b) => a - b)`. If `nonZero.length
 count).length`, `level = Math.ceil((rank / nonZero.length) * 4)`.
 Run again: expect PASS.
 
-- [ ] **Step 5: Write the failing tests for `layoutGrid`**
+- [x] **Step 5: Write the failing tests for `layoutGrid`**
 
 ```js
 test('layoutGrid produces a 16x7 grid', () => {
@@ -236,7 +236,7 @@ test('today itself is not blanked', () => {
 });
 ```
 
-- [ ] **Step 6: Run to verify failure, then implement `layoutGrid`**
+- [x] **Step 6: Run to verify failure, then implement `layoutGrid`**
 
 Run: expect FAIL. Implement: `col = Math.floor(i / 7)`, `row = i % 7`
 over `leveledWindow`'s existing order (already chronological from
@@ -245,12 +245,12 @@ blank comparison); blank when `entry.date > todayIso` (plain string
 comparison, safe for zero-padded `YYYY-MM-DD`).
 Run again: expect PASS.
 
-- [ ] **Step 7: Run the whole lib suite**
+- [x] **Step 7: Run the whole lib suite**
 
 Run: `node --test lib/`
 Expected: PASS, all tests (prior suites plus this task's).
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add lib/githubContributions.js lib/githubContributions.test.js
@@ -274,7 +274,7 @@ git commit -m "add: 16-week windowing, quartile leveling, and grid layout for th
   - `loadCache(username: string) -> {fetchedAt: number, days: Array<{date, count}>} | null` — `null` if no cache file exists or it fails to parse.
   - `saveCache(username: string, days: Array<{date, count}>) -> void`.
 
-- [ ] **Step 1: Write the failing test for `cacheFileName`**
+- [x] **Step 1: Write the failing test for `cacheFileName`**
 
 ```js
 import { test } from 'node:test';
@@ -290,20 +290,20 @@ test('strips characters that are not safe in a filename', () => {
 });
 ```
 
-- [ ] **Step 2: Run to verify failure, then implement `cacheFileName`**
+- [x] **Step 2: Run to verify failure, then implement `cacheFileName`**
 
 Run: `node --test lib/githubCache.test.js` — expect FAIL. Implement:
 ``` `github-${username.replace(/[^a-zA-Z0-9-]/g, '_')}.json` ```.
 Run again: expect PASS.
 
-- [ ] **Step 3: Commit the pure helper**
+- [x] **Step 3: Commit the pure helper**
 
 ```bash
 git add lib/githubCache.js lib/githubCache.test.js
 git commit -m "add: pure cache-filename helper for the GitHub widget"
 ```
 
-- [ ] **Step 4: Implement `ui/githubFetch.js`**
+- [x] **Step 4: Implement `ui/githubFetch.js`**
 
 Not unit-testable under `node --test` (depends on `Soup`/`Gio`, same as
 the existing untested `ui/ding.js`) — implement directly, verify
@@ -327,7 +327,7 @@ manually in Step 5.
   read/parse error and returns `null` rather than throwing. `saveCache`
   writes `{ fetchedAt: Date.now(), days }`.
 
-- [ ] **Step 5: Manually verify**
+- [x] **Step 5: Manually verify**
 
 Run a short standalone `gjs` snippet (or verify once live in Task 6)
 confirming `fetchContributionsHtml('torvalds', null)` resolves with HTML
@@ -335,7 +335,7 @@ containing `data-date`, and that `saveCache`/`loadCache` round-trip the
 same data. Note the result in the task's completion, since this step
 has no automated pass/fail.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add ui/githubFetch.js
@@ -359,7 +359,7 @@ git commit -m "add: GitHub contributions fetch and disk cache"
   - `.setCornerRadius(px)`, `.setTheme(theme)`, `.destroy()` — same contracts as `ClockWidget`'s.
   - `'position-changed'` signal, `(x: int, y: int)` — same contract as `ClockWidget`'s.
 
-- [ ] **Step 1: Implement `widgets/githubGraph.js`**
+- [x] **Step 1: Implement `widgets/githubGraph.js`**
 
 No automated test for this file (GObject/Clutter widget code, same as
 `widgets/clock.js` itself — only its pure `lib/` dependencies are unit
@@ -386,14 +386,14 @@ from a `GRAPH_LEVEL_COLOR` table (exact tokens from `docs/design/references/toke
 listed in Global Constraints above), keyed by `this._theme` the same way
 `widgets/clock.js`'s `TICK_COLOR` is.
 
-- [ ] **Step 2: Verify the lib suite is still green**
+- [x] **Step 2: Verify the lib suite is still green**
 
 Run: `node --test lib/`
 Expected: PASS (this task adds no `lib/` code, so this should be
 unaffected — run it anyway as a regression check before committing GI
 code that can't itself be tested this way).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add widgets/githubGraph.js
@@ -411,7 +411,7 @@ git commit -m "add: GitHub contribution graph widget rendering"
 **Interfaces:**
 - Produces: GSettings keys `github-enabled` (bool, default `false`), `github-x` / `github-y` (int, default `-1`), `github-username` (string, default `""`), `github-refresh-nonce` (int, default `0`) — names Task 6 depends on exactly.
 
-- [ ] **Step 1: Add the schema keys**
+- [x] **Step 1: Add the schema keys**
 
 Add to the schema, following the existing `clock-*` keys' style:
 
@@ -438,12 +438,12 @@ Add to the schema, following the existing `clock-*` keys' style:
 </key>
 ```
 
-- [ ] **Step 2: Verify the schema still compiles**
+- [x] **Step 2: Verify the schema still compiles**
 
 Run: `glib-compile-schemas --dry-run schemas/` (or the schema directory's actual path)
 Expected: exit 0, no errors.
 
-- [ ] **Step 3: Add the "GitHub" preferences group to `prefs.js`**
+- [x] **Step 3: Add the "GitHub" preferences group to `prefs.js`**
 
 After the existing "Widgets" group's clock row, add a `github`
 `SwitchRow` the same way (`settings.bind('github-enabled', ...)`). Add a
@@ -455,7 +455,7 @@ new `Adw.PreferencesGroup` titled "GitHub" containing:
 - A plain `Gtk.Button` labeled "Refresh now" whose `clicked` handler sets
   `settings.set_int('github-refresh-nonce', settings.get_int('github-refresh-nonce') + 1)`.
 
-- [ ] **Step 4: Manually verify**
+- [x] **Step 4: Manually verify**
 
 Open the extension's preferences (`gnome-extensions prefs
 gnome-widgets@abhishekraj.xyz`), type a username, close and reopen
@@ -463,7 +463,7 @@ prefs, and confirm the field still shows it; confirm `dconf read
 /org/gnome/shell/extensions/gnome-widgets/github-username` reflects it
 without clicking anything else.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add schemas/*.gschema.xml prefs.js
@@ -480,7 +480,7 @@ git commit -m "add: GitHub username field and widget toggle to preferences"
 **Interfaces:**
 - Consumes: `GithubGraphWidget` (Task 4), `fetchContributionsHtml`/`loadCache`/`saveCache` (Task 3), `selectWindow`/`computeLevels`/`layoutGrid` (Task 2), the GSettings keys from Task 5.
 
-- [ ] **Step 1: Load cache and render on enable**
+- [x] **Step 1: Load cache and render on enable**
 
 In `enable()`, alongside the existing clock setup: construct
 `this._github = new GithubGraphWidget(radius, theme)`; if
@@ -493,7 +493,7 @@ mirroring the clock's existing enabled/visibility/position-changed
 wiring block with `clock` -> `github` (per the design doc's explicit
 choice to duplicate rather than factor a shared helper at two widgets).
 
-- [ ] **Step 2: Debounced fetch on username change**
+- [x] **Step 2: Debounced fetch on username change**
 
 `settings.connect('changed::github-username', () => { ... })`: on every
 fire, remove any previous pending `GLib.timeout_add` source for this
@@ -502,7 +502,7 @@ re-run the fetch pipeline (Step 3's helper) for the current
 `github-username` value. This is what prevents a scrape request per
 keystroke.
 
-- [ ] **Step 3: The fetch-and-render helper**
+- [x] **Step 3: The fetch-and-render helper**
 
 A method (e.g. `_refreshGithub()`) that: skips entirely if
 `github-username` is empty; otherwise calls
@@ -514,19 +514,19 @@ the widget or the cache — it keeps showing whatever was already
 rendered. Keep `this._githubCancellable` as a `Gio.Cancellable` field
 created fresh per request.
 
-- [ ] **Step 4: Auto-refresh timer and manual refresh**
+- [x] **Step 4: Auto-refresh timer and manual refresh**
 
 `GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30 * 60, () => { this._refreshGithub(); return GLib.SOURCE_CONTINUE; })`
 started in `enable()`. `settings.connect('changed::github-refresh-nonce', () => this._refreshGithub())`
 for the manual button.
 
-- [ ] **Step 5: Corner-radius and theme propagation**
+- [x] **Step 5: Corner-radius and theme propagation**
 
 Extend the existing `corner-radius`-changed and theme-watcher callbacks
 to also call `this._github.setCornerRadius(...)` / `this._github.setTheme(...)`,
 alongside the existing clock calls.
 
-- [ ] **Step 6: Clean teardown in `disable()`**
+- [x] **Step 6: Clean teardown in `disable()`**
 
 Cancel `this._githubCancellable` (if set), `GLib.source_remove` the
 debounce timer source (if pending) and the 30-minute refresh timer,
@@ -536,7 +536,7 @@ mirroring the existing clock teardown exactly, so an enable/disable
 cycle (or a GNOME Shell restart) never leaves a dangling timer or an
 in-flight fetch that fires after the widget is gone.
 
-- [ ] **Step 7: Manually verify end-to-end**
+- [x] **Step 7: Manually verify end-to-end**
 
 Log out and back in (per this project's established need for a full
 session restart to pick up extension code changes). Confirm: (a) with
@@ -548,7 +548,7 @@ request timing); (c) disabling network (or using a nonexistent
 username) with a prior successful fetch still shows the last cached
 graph; (d) the "Refresh now" button triggers an immediate re-fetch.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add extension.js
@@ -559,6 +559,6 @@ git commit -m "feat: wire the GitHub contribution graph widget into the running 
 
 ## Final checks (after all tasks)
 
-- [ ] Run `node --test lib/` once more — full suite green, including everything from the clock widget's earlier work.
-- [ ] Update `CLAUDE.md`'s Status section to mention the GitHub graph widget is implemented.
-- [ ] Update `README.md`'s "not started yet" line for the GitHub graph.
+- [x] Run `node --test lib/` once more — full suite green, including everything from the clock widget's earlier work.
+- [x] Update `CLAUDE.md`'s Status section to mention the GitHub graph widget is implemented.
+- [x] Update `README.md`'s "not started yet" line for the GitHub graph.

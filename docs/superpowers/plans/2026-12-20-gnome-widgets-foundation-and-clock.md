@@ -83,33 +83,33 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
 - Produces: `extension.js` exporting a default class extending `Extension` with empty `enable()`/`disable()` bodies that later tasks fill in.
 - Produces: `prefs.js` exporting a default class extending `ExtensionPreferences` whose `fillPreferencesWindow()` adds a single placeholder `Adw.PreferencesPage` (no real content yet).
 
-- [ ] **Step 1: Write `metadata.json`**
+- [x] **Step 1: Write `metadata.json`**
 
   Exact fields: `"uuid": "gnome-widgets@abhishekraj.xyz"`, `"name": "GNOME Widgets"`, `"description": "macOS-style desktop widgets"`, `"shell-version": ["51"]`, `"settings-schema": "org.gnome.shell.extensions.gnome-widgets"`.
 
-- [ ] **Step 2: Write `schemas/org.gnome.shell.extensions.gnome-widgets.gschema.xml`**
+- [x] **Step 2: Write `schemas/org.gnome.shell.extensions.gnome-widgets.gschema.xml`**
 
   Schema id `org.gnome.shell.extensions.gnome-widgets`, path `/org/gnome/shell/extensions/gnome-widgets/`, with the four keys and defaults listed above.
 
-- [ ] **Step 3: Write `scripts/install.sh`**
+- [x] **Step 3: Write `scripts/install.sh`**
 
   Runs `glib-compile-schemas schemas/` then creates (or replaces, if it already points elsewhere) a symlink from `~/.local/share/gnome-shell/extensions/gnome-widgets@abhishekraj.xyz` to this repo's root. Idempotent: safe to re-run.
 
-- [ ] **Step 4: Write `extension.js` and `prefs.js` skeletons**
+- [x] **Step 4: Write `extension.js` and `prefs.js` skeletons**
 
   `extension.js`: `export default class GnomeWidgetsExtension extends Extension { enable() {} disable() {} }`.
   `prefs.js`: `export default class GnomeWidgetsPrefs extends ExtensionPreferences { fillPreferencesWindow(window) { window.add(new Adw.PreferencesPage()); } }`.
 
-- [ ] **Step 5: Write `.gitignore` with `schemas/gschemas.compiled`**
+- [x] **Step 5: Write `.gitignore` with `schemas/gschemas.compiled`**
 
-- [ ] **Step 6: Run `scripts/install.sh`, then verify**
+- [x] **Step 6: Run `scripts/install.sh`, then verify**
 
   Run: `bash scripts/install.sh && gnome-extensions list | grep gnome-widgets`
   Expected: `gnome-widgets@abhishekraj.xyz` is listed.
   Run: `gnome-extensions enable gnome-widgets@abhishekraj.xyz && journalctl --user -b -o cat | grep -i gnome-widgets | tail -20`
   Expected: no errors logged.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
   ```bash
   git add metadata.json extension.js prefs.js schemas/ scripts/ .gitignore
@@ -132,11 +132,11 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
 - Produces: `resolveColorScheme(gnomeColorScheme: string): 'light' | 'dark'` — maps GNOME's raw `color-scheme` string to the two values every widget's styling switches on.
 - Consumes: nothing (pure, framework-free — plain ESM, importable from both Node and GJS).
 
-- [ ] **Step 1: Write `package.json`**
+- [x] **Step 1: Write `package.json`**
 
   `{ "type": "module", "scripts": { "test": "node --test lib/" } }`
 
-- [ ] **Step 2: Write failing tests for `exceedsDragThreshold`**
+- [x] **Step 2: Write failing tests for `exceedsDragThreshold`**
 
   ```js
   import { test } from 'node:test';
@@ -156,21 +156,21 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
   });
   ```
 
-- [ ] **Step 3: Run tests, verify they fail**
+- [x] **Step 3: Run tests, verify they fail**
 
   Run: `node --test lib/dragLogic.test.js`
   Expected: FAIL — `dragLogic.js` does not exist / export missing.
 
-- [ ] **Step 4: Implement `exceedsDragThreshold` in `lib/dragLogic.js`**
+- [x] **Step 4: Implement `exceedsDragThreshold` in `lib/dragLogic.js`**
 
   `Math.hypot(dx, dy) > thresholdPx`.
 
-- [ ] **Step 5: Run tests, verify they pass**
+- [x] **Step 5: Run tests, verify they pass**
 
   Run: `node --test lib/dragLogic.test.js`
   Expected: PASS, 3/3.
 
-- [ ] **Step 6: Write failing tests for `rectsOverlap`**
+- [x] **Step 6: Write failing tests for `rectsOverlap`**
 
   ```js
   import { test } from 'node:test';
@@ -190,21 +190,21 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
   });
   ```
 
-- [ ] **Step 7: Run tests, verify they fail**
+- [x] **Step 7: Run tests, verify they fail**
 
   Run: `node --test lib/overlap.test.js`
   Expected: FAIL — `overlap.js` does not exist.
 
-- [ ] **Step 8: Implement `rectsOverlap` in `lib/overlap.js`**
+- [x] **Step 8: Implement `rectsOverlap` in `lib/overlap.js`**
 
   Standard axis-aligned-bounding-box test: no overlap if one rect's right edge is `<=` the other's left, or one's bottom is `<=` the other's top (either axis or order); overlap otherwise.
 
-- [ ] **Step 9: Run tests, verify they pass**
+- [x] **Step 9: Run tests, verify they pass**
 
   Run: `node --test lib/dragLogic.test.js lib/overlap.test.js`
   Expected: PASS, 6/6.
 
-- [ ] **Step 10: Write failing tests for `resolveColorScheme`**
+- [x] **Step 10: Write failing tests for `resolveColorScheme`**
 
   ```js
   import { test } from 'node:test';
@@ -224,21 +224,21 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
   });
   ```
 
-- [ ] **Step 11: Run tests, verify they fail**
+- [x] **Step 11: Run tests, verify they fail**
 
   Run: `node --test lib/theme.test.js`
   Expected: FAIL — `theme.js` does not exist.
 
-- [ ] **Step 12: Implement `resolveColorScheme` in `lib/theme.js`**
+- [x] **Step 12: Implement `resolveColorScheme` in `lib/theme.js`**
 
   Return `'dark'` if the input is exactly `'prefer-dark'`, `'light'` for every other value (including unrecognized ones — defaulting to light rather than throwing).
 
-- [ ] **Step 13: Run all of `lib/`, verify they pass**
+- [x] **Step 13: Run all of `lib/`, verify they pass**
 
   Run: `node --test lib/`
   Expected: PASS, 9/9.
 
-- [ ] **Step 14: Commit**
+- [x] **Step 14: Commit**
 
   ```bash
   git add package.json lib/
@@ -259,27 +259,27 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
 - Produces (from `widgets/clock.js`): `class ClockWidget { constructor(cornerRadius: number, theme: 'light'|'dark'); readonly actor: St.Widget; setCornerRadius(px: number): void; setTheme(theme: 'light'|'dark'): void; destroy(): void; }` — a card with `Shell.BlurEffect` applied, containing a label that updates every second via `GLib.timeout_add_seconds`, showing `HH:MM:SS` in 24-hour format.
 - Consumes: `resolveColorScheme` from Task 2 (`lib/theme.js`), used inside `ThemeWatcher`.
 
-- [ ] **Step 1: Implement `OverlayManager` in `ui/overlay.js`**
+- [x] **Step 1: Implement `OverlayManager` in `ui/overlay.js`**
 
   Constructor creates one `St.Widget` container, adds it to `Main.layoutManager._backgroundGroup` (or the current GNOME 51.2 equivalent — confirm the exact property/method by inspecting `Main.layoutManager` at runtime if `_backgroundGroup` has moved; this is the one API surface flagged as unconfirmed in the spec). `addWidget` sets the child actor's position to `(x, y)` and adds it to the container. `destroy()` removes and disposes the container.
 
-- [ ] **Step 2: Implement `ThemeWatcher` in `ui/theme.js`**
+- [x] **Step 2: Implement `ThemeWatcher` in `ui/theme.js`**
 
   Wraps a `Gio.Settings` for `org.gnome.desktop.interface`. On construction, call `onChange(resolveColorScheme(settings.get_string('color-scheme')))` once; connect `'changed::color-scheme'` to re-resolve and call `onChange` again on every change. `destroy()` disconnects the signal.
 
-- [ ] **Step 3: Write `stylesheet.css`**
+- [x] **Step 3: Write `stylesheet.css`**
 
   Defines `.gw-card` (padding, font) plus theme variants `.gw-theme-light .gw-card` (light background, dark text) and `.gw-theme-dark .gw-card` (dark background, light text) — exact colors are a free visual choice here, not pinned by the spec.
 
-- [ ] **Step 4: Implement `ClockWidget` in `widgets/clock.js`**
+- [x] **Step 4: Implement `ClockWidget` in `widgets/clock.js`**
 
   `St.Widget` card with CSS class `gw-card`, plus `gw-theme-light`/`gw-theme-dark` (set from the `theme` constructor argument, swappable via `setTheme`), containing an `St.Label` showing the current time, refreshed every second. `setCornerRadius(px)` sets `actor.set_style(`border-radius: ${px}px;`)` (called once from the constructor with the initial value, and again whenever the setting changes). Apply `new Shell.BlurEffect({ brightness: 0.6, sigma: 30 })` (or GNOME 51.2's current constructor args — confirm against the installed `Shell.BlurEffect` API) to the card's actor for the translucent look. `destroy()` removes the timeout source and destroys the actor.
 
-- [ ] **Step 5: Wire into `extension.js`**
+- [x] **Step 5: Wire into `extension.js`**
 
   `enable()`, in this order: read `const radius = settings.get_int('corner-radius')`; create `this._overlay = new OverlayManager()`; create `this._clock = new ClockWidget(radius, 'light')` (a placeholder theme — corrected in the next line); create `this._theme = new ThemeWatcher(theme => this._clock.setTheme(theme))`, whose constructor calls `onChange` synchronously with the real resolved theme before returning, so the placeholder is corrected before `enable()` finishes and nothing visibly flashes. Call `this._overlay.addWidget(this._clock.actor, 40, 40)` (the fixed default position from the File Structure section — drag persistence comes in Task 4). Connect `settings.connect('changed::corner-radius', () => this._clock.setCornerRadius(settings.get_int('corner-radius')))`. `disable()`: disconnect that signal, `this._theme.destroy(); this._clock.destroy(); this._overlay.destroy();` then null all three.
 
-- [ ] **Step 6: Manual verification — rendering, theme, corner radius**
+- [x] **Step 6: Manual verification — rendering, theme, corner radius**
 
   Run: `bash scripts/install.sh && gnome-extensions disable gnome-widgets@abhishekraj.xyz && gnome-extensions enable gnome-widgets@abhishekraj.xyz`
   Expected: a translucent, blurred card appears near the top-left of the desktop showing the current time, ticking forward once a second; no errors in `journalctl --user -b -o cat | grep -i gnome-widgets`.
@@ -288,7 +288,7 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
   Run: `gsettings set org.gnome.shell.extensions.gnome-widgets corner-radius 0`, then `40`.
   Expected: the card's corners visibly sharpen, then round out, live.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
   ```bash
   git add ui/overlay.js ui/theme.js widgets/clock.js stylesheet.css extension.js
@@ -307,29 +307,29 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
 - Consumes: `exceedsDragThreshold` from Task 2 (`lib/dragLogic.js`), threshold value `6`.
 - Produces: `ClockWidget` gains a GObject `'position-changed'` signal, emitted with `(x, y)` once a drag ends (registered via `GObject.registerClass` on the existing no-arg-constructor class from Task 3), which `extension.js` connects to in order to persist to GSettings.
 
-- [ ] **Step 1: Implement always-live drag handling in `ClockWidget`**
+- [x] **Step 1: Implement always-live drag handling in `ClockWidget`**
 
   On `button-press-event`, record the press point. On `motion-event` while the button is held, compute `dx`/`dy` from the press point; once `exceedsDragThreshold(dx, dy, 6)` is true, start moving the actor with the pointer (standard GNOME Shell pattern — grab the pointer via the existing `Clutter` button/motion event chain, no new library needed). On `button-release-event`, if a drag was in progress, stop it and fire the position-changed callback with the actor's final `(x, y)`; if it never exceeded the threshold, treat it as a plain click (no-op for the clock, since it has no clickable content).
 
-- [ ] **Step 2: In `extension.js`, read saved position on `enable()`**
+- [x] **Step 2: In `extension.js`, read saved position on `enable()`**
 
   `const settings = this.getSettings(); let x = settings.get_int('clock-x'); let y = settings.get_int('clock-y'); if (x < 0 || y < 0) { x = 40; y = 40; }` — pass this resolved `(x, y)` to `overlay.addWidget(...)` instead of the hardcoded `40, 40` from Task 3.
 
-- [ ] **Step 3: Wire the position-changed callback to persist**
+- [x] **Step 3: Wire the position-changed callback to persist**
 
   On the clock's position-changed callback: `settings.set_int('clock-x', x); settings.set_int('clock-y', y);`.
 
-- [ ] **Step 4: Manual verification — drag persists**
+- [x] **Step 4: Manual verification — drag persists**
 
   Drag the clock to a new spot on the desktop, then run: `gnome-extensions disable gnome-widgets@abhishekraj.xyz && gnome-extensions enable gnome-widgets@abhishekraj.xyz`
   Expected: the clock reappears exactly where it was dropped, not at `(40, 40)`.
 
-- [ ] **Step 5: Manual verification — corrupt value falls back to default**
+- [x] **Step 5: Manual verification — corrupt value falls back to default**
 
   Run: `dconf write /org/gnome/shell/extensions/gnome-widgets/clock-x "<-999>"` then disable/enable the extension as above.
   Expected: the clock appears at the default `(40, 40)` with no error in `journalctl`, since `-999 < 0` triggers the same fallback as the unset sentinel.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
   ```bash
   git add widgets/clock.js extension.js
@@ -348,29 +348,29 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
 - Consumes: `rectsOverlap` from Task 2 (`lib/overlap.js`).
 - Produces: `getOccupiedRects(): Array<{x:number,y:number,width:number,height:number}>` — returns DING's current icon grid cells if DING's GSettings schema is present and enabled, or `[]` if it is not installed, not enabled, or its schema can't be read.
 
-- [ ] **Step 1: Spike DING's on-disk storage**
+- [x] **Step 1: Spike DING's on-disk storage**
 
   On a machine with Desktop Icons NG installed, determine how it persists icon positions (check `gsettings list-schemas | grep ding`, `dconf dump /org/gnome/shell/extensions/ding/` or GNOME 51.2's equivalent extension UUID/schema — DING's exact storage mechanism is unconfirmed and was flagged as a spike in the spec, not assumed here). Record the finding as a one-line comment at the top of `ui/ding.js`.
 
-- [ ] **Step 2: Implement `getOccupiedRects()` in `ui/ding.js`**
+- [x] **Step 2: Implement `getOccupiedRects()` in `ui/ding.js`**
 
   Wrap the schema lookup in a way that returns `[]` on any failure (schema not found, read error) rather than throwing — e.g. check `Gio.SettingsSchemaSource.get_default().lookup(dingSchemaId, true)` is non-null before constructing `Gio.Settings`. Convert whatever DING stores (per Step 1's finding) into `{x, y, width, height}` rects using DING's own icon size.
 
-- [ ] **Step 3: Reject overlapping drops in the drag-release handler**
+- [x] **Step 3: Reject overlapping drops in the drag-release handler**
 
   At the point in Task 4's `button-release-event` handling where the final position is known: compute the clock's rect at that position, call `getOccupiedRects()` fresh (not cached from `enable()`), and if `rectsOverlap(clockRect, occupiedRect)` is true for any occupied rect, snap the actor back to its pre-drag position instead of committing the new one (and don't persist it).
 
-- [ ] **Step 4: Manual verification — no DING installed**
+- [x] **Step 4: Manual verification — no DING installed**
 
   On a system without DING enabled: run `gnome-extensions disable gnome-widgets@abhishekraj.xyz && gnome-extensions enable gnome-widgets@abhishekraj.xyz`, drag the clock anywhere.
   Expected: drag always succeeds; no errors in `journalctl` from a missing schema.
 
-- [ ] **Step 5: Manual verification — DING installed and occupied**
+- [x] **Step 5: Manual verification — DING installed and occupied**
 
   Enable Desktop Icons NG, place an icon, then try to drag the clock on top of that icon's cell.
   Expected: the clock snaps back to where the drag started; dropping it anywhere else still works normally.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
   ```bash
   git add ui/ding.js widgets/clock.js extension.js
@@ -389,19 +389,19 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
 - Consumes: `clock-enabled` and `corner-radius` keys from Task 1's schema.
 - Produces: nothing further consumed by other tasks (last task in this plan).
 
-- [ ] **Step 1: Implement the checkbox and radius slider in `prefs.js`**
+- [x] **Step 1: Implement the checkbox and radius slider in `prefs.js`**
 
   Replace the placeholder `Adw.PreferencesPage` with one `Adw.PreferencesGroup` titled "Widgets" containing one `Adw.SwitchRow` (or `Adw.ActionRow` + `Gtk.Switch`) labeled "Clock", bound two-way to `clock-enabled` via `settings.bind('clock-enabled', row, 'active', Gio.SettingsBindFlags.DEFAULT)`. Add a second group titled "Appearance" with one `Adw.SpinRow` (range `0`–`40`, step `1`) labeled "Corner Radius", bound the same way to `corner-radius`.
 
-- [ ] **Step 2: React to `clock-enabled` changes in `extension.js`**
+- [x] **Step 2: React to `clock-enabled` changes in `extension.js`**
 
   In `enable()`, after creating `this._clock`/`this._overlay` as in Tasks 3–4, connect to `settings.connect('changed::clock-enabled', ...)`: when it becomes `false`, call `this._overlay.removeWidget(this._clock.actor)` (actor stays constructed, just detached — position in GSettings is untouched); when it becomes `true`, re-add it via `this._overlay.addWidget(...)` at its last saved position. Read the initial value of `clock-enabled` at `enable()` time to decide whether to add it in the first place.
 
-- [ ] **Step 3: Harden `disable()` against leaks**
+- [x] **Step 3: Harden `disable()` against leaks**
 
   Ensure `disable()` disconnects every settings signal handler connected across Tasks 3–6 (`changed::clock-enabled`, `changed::corner-radius`) by id, destroys `this._theme`, `this._clock`, `this._overlay`, and nulls every reference the extension holds — so a repeated disable/enable cycle never leaves a stale actor, handler, or `ThemeWatcher` behind.
 
-- [ ] **Step 4: Manual verification — checkbox and slider**
+- [x] **Step 4: Manual verification — checkbox and slider**
 
   Open prefs (`gnome-extensions prefs gnome-widgets@abhishekraj.xyz`), uncheck "Clock".
   Expected: the widget disappears from the desktop immediately.
@@ -410,12 +410,12 @@ package.json                  # { "type": "module", "scripts": { "test": "node -
   Drag the "Corner Radius" spin row's value from its default down to `0` and back up to `40`.
   Expected: the on-screen card's corners change live, matching the `gsettings`-driven check already done in Task 3.
 
-- [ ] **Step 5: Manual verification — no leaks across repeated cycles**
+- [x] **Step 5: Manual verification — no leaks across repeated cycles**
 
   Run: `for i in 1 2 3 4 5; do gnome-extensions disable gnome-widgets@abhishekraj.xyz; gnome-extensions enable gnome-widgets@abhishekraj.xyz; done`
   Expected: exactly one clock card visible at the end, no errors or warnings about disposed/leaked actors in `journalctl --user -b -o cat | grep -i gnome-widgets`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
   ```bash
   git add prefs.js extension.js
