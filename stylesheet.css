@@ -1,5 +1,4 @@
 .gw-card {
-    padding: 16px;
     font-family: sans-serif;
 }
 
@@ -14,6 +13,6 @@
 }
 
 .gw-clock-label {
-    font-size: 28px;
+    font-size: 44px;
     font-weight: bold;
 }

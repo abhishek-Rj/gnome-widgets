@@ -3,11 +3,22 @@ import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
+import Cairo from 'gi://cairo';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
+import { formatClockTime } from '../lib/clockFormat.js';
 
 const DRAG_THRESHOLD_PX = 6;
+const CARD_SIZE = 160;
+const TICK_COUNT = 60;
+const TICK_LENGTH = 8;
+const TICK_MARGIN = 6;
+
+const TICK_COLOR = {
+    light: [0.3, 0.3, 0.3, 0.6],
+    dark: [0.9, 0.9, 0.9, 0.6],
+};
 
 export const ClockWidget = GObject.registerClass({
     Signals: {
@@ -18,6 +29,7 @@ export const ClockWidget = GObject.registerClass({
         super._init();
 
         this._themeClass = null;
+        this._theme = theme;
         this._grab = null;
         this._dragging = false;
         this._dragStart = null;
@@ -27,9 +39,19 @@ export const ClockWidget = GObject.registerClass({
             style_class: 'gw-card',
             layout_manager: new Clutter.BinLayout(),
             reactive: true,
+            width: CARD_SIZE,
+            height: CARD_SIZE,
         });
 
-        this._label = new St.Label({ style_class: 'gw-clock-label' });
+        this._ticks = new St.DrawingArea({ x_expand: true, y_expand: true });
+        this._ticks.connect('repaint', area => this._drawTicks(area));
+        this.actor.add_child(this._ticks);
+
+        this._label = new St.Label({
+            style_class: 'gw-clock-label',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         this.actor.add_child(this._label);
 
         this.actor.add_effect_with_name('blur', new Shell.BlurEffect({
@@ -53,11 +75,32 @@ export const ClockWidget = GObject.registerClass({
     }
 
     _updateLabel() {
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        const ss = String(now.getSeconds()).padStart(2, '0');
-        this._label.set_text(`${hh}:${mm}:${ss}`);
+        this._label.set_text(formatClockTime(new Date()));
+    }
+
+    _drawTicks(area) {
+        const [width, height] = area.get_surface_size();
+        const cr = area.get_context();
+        const cx = width / 2;
+        const cy = height / 2;
+        const outerRadius = Math.min(width, height) / 2 - TICK_MARGIN;
+        const innerRadius = outerRadius - TICK_LENGTH;
+
+        const [r, g, b, a] = TICK_COLOR[this._theme === 'dark' ? 'dark' : 'light'];
+        cr.setLineWidth(2);
+        cr.setLineCap(Cairo.LineCap.ROUND);
+        cr.setSourceRGBA(r, g, b, a);
+
+        for (let i = 0; i < TICK_COUNT; i++) {
+            const angle = (i / TICK_COUNT) * 2 * Math.PI;
+            const sin = Math.sin(angle);
+            const cos = Math.cos(angle);
+            cr.moveTo(cx + innerRadius * sin, cy - innerRadius * cos);
+            cr.lineTo(cx + outerRadius * sin, cy - outerRadius * cos);
+            cr.stroke();
+        }
+
+        cr.$dispose();
     }
 
     _onButtonPress(actor, event) {
@@ -120,8 +163,10 @@ export const ClockWidget = GObject.registerClass({
     setTheme(theme) {
         if (this._themeClass)
             this.actor.remove_style_class_name(this._themeClass);
+        this._theme = theme;
         this._themeClass = theme === 'dark' ? 'gw-theme-dark' : 'gw-theme-light';
         this.actor.add_style_class_name(this._themeClass);
+        this._ticks.queue_repaint();
     }
 
     destroy() {
