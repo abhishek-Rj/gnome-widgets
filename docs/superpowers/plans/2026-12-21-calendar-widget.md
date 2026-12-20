@@ -54,7 +54,7 @@
   - `isWeekendColumn(column: number) -> boolean` — `column === 0 || column === 6`.
   - `calendarCellMetrics(weekCount: number) -> {circleSize: number, numeralSize: number}` — `{16, 11}` when `weekCount === 6`, `{19, 12}` otherwise.
 
-- [ ] **Step 1: Write failing tests for `parseIsoDate` and `daysInMonth`**
+- [x] **Step 1: Write failing tests for `parseIsoDate` and `daysInMonth`**
 
 ```js
 import { test } from 'node:test';
@@ -81,21 +81,21 @@ test('daysInMonth returns 31 for December', () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `node --test lib/calendarGrid.test.js`
 Expected: FAIL with "Cannot find module" or similar (file doesn't exist yet)
 
-- [ ] **Step 3: Implement `parseIsoDate` and `daysInMonth` in `lib/calendarGrid.js`**
+- [x] **Step 3: Implement `parseIsoDate` and `daysInMonth` in `lib/calendarGrid.js`**
 
 `daysInMonth` via the "day 0 of next month" trick: `new Date(Date.UTC(year, month + 1, 0)).getUTCDate()` — this makes leap years fall out of normal UTC date arithmetic with no separate branch.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `node --test lib/calendarGrid.test.js`
 Expected: PASS (4/4)
 
-- [ ] **Step 5: Write failing tests for `firstWeekdayColumn` and `buildCalendarWeeks`**
+- [x] **Step 5: Write failing tests for `firstWeekdayColumn` and `buildCalendarWeeks`**
 
 ```js
 test('firstWeekdayColumn: December 2026 starts on a Tuesday', () => {
@@ -129,21 +129,21 @@ test('buildCalendarWeeks: a month starting on Saturday with 31 days needs 6 rows
 });
 ```
 
-- [ ] **Step 6: Run tests to verify they fail**
+- [x] **Step 6: Run tests to verify they fail**
 
 Run: `node --test lib/calendarGrid.test.js`
 Expected: FAIL (functions not defined)
 
-- [ ] **Step 7: Implement `firstWeekdayColumn` and `buildCalendarWeeks` in `lib/calendarGrid.js`**
+- [x] **Step 7: Implement `firstWeekdayColumn` and `buildCalendarWeeks` in `lib/calendarGrid.js`**
 
 `buildCalendarWeeks` is implemented in terms of `firstWeekdayColumn` (one shared source of truth for the weekday math) and `daysInMonth`: lay out `firstWeekdayColumn(year, month)` leading `null`s, then days `1..daysInMonth(year, month)`, then trailing `null`s until the last row is full 7 columns; chunk into rows of 7.
 
-- [ ] **Step 8: Run tests to verify they pass**
+- [x] **Step 8: Run tests to verify they pass**
 
 Run: `node --test lib/calendarGrid.test.js`
 Expected: PASS (11/11)
 
-- [ ] **Step 9: Write failing tests for `monthLabel`, `isWeekendColumn`, and `calendarCellMetrics`**
+- [x] **Step 9: Write failing tests for `monthLabel`, `isWeekendColumn`, and `calendarCellMetrics`**
 
 ```js
 test('monthLabel returns the full month name, uppercase, no year', () => {
@@ -171,21 +171,21 @@ test('calendarCellMetrics returns the compressed sizing only for a 6-row month',
 });
 ```
 
-- [ ] **Step 10: Run tests to verify they fail**
+- [x] **Step 10: Run tests to verify they fail**
 
 Run: `node --test lib/calendarGrid.test.js`
 Expected: FAIL (functions not defined)
 
-- [ ] **Step 11: Implement `monthLabel`, `isWeekendColumn`, and `calendarCellMetrics` in `lib/calendarGrid.js`**
+- [x] **Step 11: Implement `monthLabel`, `isWeekendColumn`, and `calendarCellMetrics` in `lib/calendarGrid.js`**
 
 `monthLabel` via a fixed 12-entry array of uppercase month names (no `Intl`/locale dependency, matching DESIGN.md's fixed "full month name in capitals" rule rather than a locale-varying one).
 
-- [ ] **Step 12: Run tests to verify they pass, then run the whole suite**
+- [x] **Step 12: Run tests to verify they pass, then run the whole suite**
 
 Run: `node --test lib/calendarGrid.test.js` — Expected: PASS (16/16)
 Run: `node --test lib/` — Expected: PASS, no regressions in any other file
 
-- [ ] **Step 13: Commit**
+- [x] **Step 13: Commit**
 
 ```bash
 git add lib/calendarGrid.js lib/calendarGrid.test.js
@@ -211,7 +211,7 @@ git commit -m "feat: add pure calendar grid layout logic"
 
 There is no automated test for this file (GI-dependent, same as `widgets/clock.js`/`widgets/githubGraph.js`/`widgets/photoBooth.js` — none of them have one either). Verification is: `node --test lib/` still passes (confirms this task didn't touch pure logic incorrectly) and the self-review checklist at the end of this task.
 
-- [ ] **Step 1: Write `widgets/calendar.js`**
+- [x] **Step 1: Write `widgets/calendar.js`**
 
 Structure mirrors `widgets/clock.js` almost exactly (self-contained, Cairo-drawn, self-ticking, no external data source):
 
@@ -235,16 +235,16 @@ Structure mirrors `widgets/clock.js` almost exactly (self-contained, Cairo-drawn
 - `setTheme(theme)`: same shape as `ClockWidget.setTheme` (swap `gw-theme-light`/`gw-theme-dark` style classes, store `this._theme`, `queue_repaint()`).
 - `destroy()`: `GLib.source_remove(this._timeoutId)`, disconnect the three pointer-event handlers, `this.actor.destroy()`.
 
-- [ ] **Step 2: Manually verify the pure-logic integration by hand**
+- [x] **Step 2: Manually verify the pure-logic integration by hand**
 
 There's no live GNOME Shell to render into during this task, so confirm the widget's own logic is wired correctly by tracing one concrete case by hand against the Task 1 tests already passing: for `todayIso = '2026-12-21'`, `parseIsoDate` gives `{year: 2026, month: 11, day: 21}`; `buildCalendarWeeks(2026, 11)` gives 5 rows (per Task 1's own test); the 21 falls in row 3, column 2 (Tuesday — the grid built in Task 1's test already pins row 0 as `[null, null, 1, 2, 3, 4, 5]`, so day 21 is 3 rows and ⌊(21−3)/7⌋ further down... confirm by re-reading Task 1's `buildCalendarWeeks` test output for December 2026 directly, not by recomputing it here) — satisfies itself that `_repaint`'s column/row lookup for "which cell is today" matches a real position in the grid Task 1 already proved correct, rather than assuming the wiring compiles correctly untested.
 
-- [ ] **Step 3: Run the full lib suite to confirm no regression**
+- [x] **Step 3: Run the full lib suite to confirm no regression**
 
 Run: `node --test lib/`
 Expected: PASS, same count as Task 1's final run (this task touches no pure-logic file)
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add widgets/calendar.js
@@ -266,7 +266,7 @@ git commit -m "feat: add calendar widget rendering"
 - Consumes: `CalendarWidget` from Task 2 (`widgets/calendar.js`), exactly as described in Task 2's Interfaces block.
 - Produces: nothing further consumed by another task — this is the last task in the plan.
 
-- [ ] **Step 1: Add the `calendar-enabled`, `calendar-x`, `calendar-y` keys to the schema**
+- [x] **Step 1: Add the `calendar-enabled`, `calendar-x`, `calendar-y` keys to the schema**
 
 In `schemas/org.gnome.shell.extensions.gnome-widgets.gschema.xml`, add (matching the existing `clock-*`/`github-*`/`photo-*` key shape exactly):
 
@@ -285,7 +285,7 @@ In `schemas/org.gnome.shell.extensions.gnome-widgets.gschema.xml`, add (matching
 </key>
 ```
 
-- [ ] **Step 2: Recompile the schema and verify it**
+- [x] **Step 2: Recompile the schema and verify it**
 
 Run: `glib-compile-schemas schemas/ --dry-run`
 Expected: no output, exit 0 (confirms the XML is well-formed before compiling for real)
@@ -293,7 +293,7 @@ Expected: no output, exit 0 (confirms the XML is well-formed before compiling fo
 Run: `glib-compile-schemas schemas/`
 Expected: `schemas/gschemas.compiled` is written/updated (confirm with `ls -la schemas/`)
 
-- [ ] **Step 3: Add the "Calendar" switch to `prefs.js`**
+- [x] **Step 3: Add the "Calendar" switch to `prefs.js`**
 
 In the existing `widgetsGroup` block (alongside the Clock/GitHub/Photo booth switch rows), add:
 
@@ -305,7 +305,7 @@ settings.bind('calendar-enabled', calendarRow, 'active', Gio.SettingsBindFlags.D
 
 No separate "Calendar" preferences group is needed — same reasoning as Clock, which has no group beyond its switch (no configurable folder/interval/username the way GitHub and Photo need).
 
-- [ ] **Step 4: Wire `CalendarWidget` into `extension.js`**
+- [x] **Step 4: Wire `CalendarWidget` into `extension.js`**
 
 Add `import { CalendarWidget } from './widgets/calendar.js';` and the constants `CALENDAR_DEFAULT_X = 40`, `CALENDAR_DEFAULT_Y = 412`, alongside the existing `GITHUB_DEFAULT_X`/`PHOTO_DEFAULT_X` constants.
 
@@ -360,7 +360,7 @@ this._calendarEnabledChangedId = this._settings.connect('changed::calendar-enabl
 
 In `disable()`, add the matching teardown lines in the same positions as the Clock widget's own teardown lines: `this._settings.disconnect(this._calendarEnabledChangedId); this._calendarEnabledChangedId = null;`, `this._calendar.disconnect(this._calendarPositionChangedId); this._calendarPositionChangedId = null;`, `this._calendar.destroy();`, `this._calendar = null;`, `this._calendarVisible = null;`. No rotation/refresh timer to remove here — `CalendarWidget` owns and tears down its own internal timer in its own `destroy()`, per Task 2.
 
-- [ ] **Step 5: Final checks**
+- [x] **Step 5: Final checks**
 
 Run: `node --test lib/`
 Expected: PASS, same test count as Task 1's final run plus no new failures
@@ -372,7 +372,7 @@ Update `CLAUDE.md`'s Status section to describe the calendar widget as implement
 
 Update `README.md`'s status line to read "Foundation, Clock, GitHub contribution graph, Photo booth, and Calendar widgets implemented" (this is the last widget — the line should no longer name anything as "not started yet").
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add schemas/org.gnome.shell.extensions.gnome-widgets.gschema.xml schemas/gschemas.compiled prefs.js extension.js CLAUDE.md README.md
