@@ -27,8 +27,29 @@ layer as desktop icons.
   an occupied icon cell.
 
 See `docs/superpowers/specs/2026-12-20-gnome-widgets-architecture-design.md`
-for the full design rationale, and `docs/superpowers/plans/` for the
+for the full architecture rationale, and `docs/superpowers/plans/` for the
 implementation plans this was built from.
+
+## Design
+
+The finalized visual spec for all four widgets lives in
+[`docs/design/DESIGN.md`](docs/design/DESIGN.md) — exact geometry, color
+tokens (light + dark), typography, and per-widget rules. Reference
+renders (2x, on a stand-in wallpaper so the blur has something to show):
+
+![All four widgets, dark theme](docs/design/references/png/strip-dark.png)
+
+| Widget | Light | Dark |
+|---|---|---|
+| Calendar | ![Calendar light](docs/design/references/png/calendar-light.png) | ![Calendar dark](docs/design/references/png/calendar-dark.png) |
+| Clock | ![Clock light](docs/design/references/png/clock-light.png) | ![Clock dark](docs/design/references/png/clock-dark.png) |
+| GitHub graph | ![Graph light](docs/design/references/png/graph-light.png) | ![Graph dark](docs/design/references/png/graph-dark.png) |
+| Photo | ![Photo light](docs/design/references/png/photo-light.png) | ![Photo dark](docs/design/references/png/photo-dark.png) |
+
+`docs/design/references/` also has the raw design tokens
+(`tokens.css`/`tokens.json`), exact clock tick-mark coordinates
+(`clock-ticks.json`), and the design file as authored
+(`source/*.dc.html`).
 
 ## Requirements
 

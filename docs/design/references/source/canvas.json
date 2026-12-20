@@ -1,0 +1,19 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {"x":0,"y":0,"w":1000,"h":264,"title":"Desktop strip"},
+    "Calendar.dc.html": {"x":0,"y":384,"w":264,"h":264,"title":"Calendar 168"},
+    "Clock.dc.html": {"x":344,"y":384,"w":264,"h":264,"title":"Clock 168"},
+    "Photo.dc.html": {"x":688,"y":384,"w":264,"h":264,"title":"Photo 168"},
+    "Graph.dc.html": {"x":1032,"y":384,"w":448,"h":264,"title":"Contribution graph 352x168"},
+    "Spec.dc.html": {"x":0,"y":768,"w":1000,"h":3300,"title":"Spec sheet"}
+  },
+  "createdOnFiles": {"at": "2026-12-20T13:45:57.876Z", "v": 1},
+  "designSystems": [],
+  "launch": {"view":"canvas"},
+  "notes": {},
+  "order": ["Main.dc.html","Calendar.dc.html","Clock.dc.html","Photo.dc.html","Graph.dc.html","Spec.dc.html"],
+  "pages": [],
+  "title": "GNOME desktop widgets"
+}
