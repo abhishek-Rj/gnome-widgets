@@ -4,14 +4,24 @@ import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Cairo from 'gi://cairo';
+import Pango from 'gi://Pango';
+import PangoCairo from 'gi://PangoCairo';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
 import { formatClockTime, clockDigitFontSize } from '../lib/clockFormat.js';
 import { CLOCK_TICKS } from '../lib/clockTicks.js';
+import { RoundedCornerMaskEffect } from '../ui/roundedCornerMask.js';
 
 const DRAG_THRESHOLD_PX = 6;
 const CARD_SIZE = 168;
+
+// The clear span between the left/right tick rings, per clock-ticks.json
+// (inner tick ends run from x=13 to x=155). A couple of px of slack keeps
+// digits off the ticks even with a wider fallback font than Barlow Condensed.
+const SAFE_TEXT_WIDTH = 138;
+const MIN_DIGIT_SIZE = 32;
+const DIGIT_SIZE_STEP = 2;
 
 // Exact tokens from docs/design/references/tokens.css.
 const TICK_COLOR = {
@@ -42,16 +52,14 @@ export const ClockWidget = GObject.registerClass({
             height: CARD_SIZE,
         });
 
-        this._ticks = new St.DrawingArea({ x_expand: true, y_expand: true });
-        this._ticks.connect('repaint', area => this._drawTicks(area));
-        this.actor.add_child(this._ticks);
-
-        this._label = new St.Label({
-            style_class: 'gw-clock-label',
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this.actor.add_child(this._label);
+        // One drawing surface for both the tick ring and the digits: drawing
+        // the digits ourselves (instead of an St.Label) gives reliable,
+        // synchronous Pango measurement so the auto-fit loop below can never
+        // see stale metrics -- the overlap the design review found came from
+        // trusting St.Label's CSS-driven font size at paint time.
+        this._face = new St.DrawingArea({ style_class: 'gw-clock-label', x_expand: true, y_expand: true });
+        this._face.connect('repaint', area => this._repaint(area));
+        this.actor.add_child(this._face);
 
         this.actor.add_effect_with_name('blur', new Shell.BlurEffect({
             brightness: 0.6,
@@ -59,44 +67,44 @@ export const ClockWidget = GObject.registerClass({
             mode: Shell.BlurMode.BACKGROUND,
         }));
 
+        this._cornerMask = new RoundedCornerMaskEffect();
+        this.actor.add_effect_with_name('round-mask', this._cornerMask);
+
         this.setCornerRadius(cornerRadius);
         this.setTheme(theme);
-        this._updateClock();
-        this._scheduleNextMinute();
+        this._scheduleTick();
 
         this._pressId = this.actor.connect('button-press-event', this._onButtonPress.bind(this));
         this._motionId = this.actor.connect('motion-event', this._onMotion.bind(this));
         this._releaseId = this.actor.connect('button-release-event', this._onButtonRelease.bind(this));
     }
 
-    _updateClock() {
-        const now = new Date();
-        this._label.set_text(formatClockTime(now));
-        this._label.set_style(`font-size: ${clockDigitFontSize(now)}px;`);
-        this._ticks.queue_repaint();
-    }
-
-    _scheduleNextMinute() {
-        const secondsUntilNextMinute = 60 - new Date().getSeconds();
-        this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secondsUntilNextMinute, () => {
-            this._updateClock();
-            this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
-                this._updateClock();
-                return GLib.SOURCE_CONTINUE;
-            });
-            return GLib.SOURCE_REMOVE;
+    _scheduleTick() {
+        this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+            this._face.queue_repaint();
+            return GLib.SOURCE_CONTINUE;
         });
     }
 
-    _drawTicks(area) {
+    _repaint(area) {
         const cr = area.get_context();
+        const [width, height] = area.get_surface_size();
+        const now = new Date();
+
+        this._drawTicks(cr, now);
+        this._drawDigits(cr, area, width, height, now);
+
+        cr.$dispose();
+    }
+
+    _drawTicks(cr, now) {
         const colors = TICK_COLOR[this._theme === 'dark' ? 'dark' : 'light'];
-        const elapsedMinutes = new Date().getMinutes();
+        const elapsedSeconds = now.getSeconds();
         cr.setLineCap(Cairo.LineCap.ROUND);
 
         for (let i = 0; i < CLOCK_TICKS.length; i++) {
             const tick = CLOCK_TICKS[i];
-            const elapsed = i < elapsedMinutes;
+            const elapsed = i < elapsedSeconds;
             const [r, g, b, a] = elapsed ? colors.on : colors.off;
             cr.setLineWidth(elapsed ? 2.25 : 1.5);
             cr.setSourceRGBA(r, g, b, a);
@@ -104,8 +112,30 @@ export const ClockWidget = GObject.registerClass({
             cr.lineTo(tick.x2, tick.y2);
             cr.stroke();
         }
+    }
 
-        cr.$dispose();
+    _drawDigits(cr, area, width, height, now) {
+        const text = formatClockTime(now);
+        const baseFont = area.get_theme_node().get_font();
+        const color = area.get_theme_node().get_foreground_color();
+
+        let size = clockDigitFontSize(now);
+        let layout, textWidth, textHeight;
+        for (;;) {
+            const font = baseFont.copy();
+            font.set_absolute_size(size * Pango.SCALE);
+            layout = PangoCairo.create_layout(cr);
+            layout.set_font_description(font);
+            layout.set_text(text, -1);
+            [textWidth, textHeight] = layout.get_pixel_size();
+            if (textWidth <= SAFE_TEXT_WIDTH || size <= MIN_DIGIT_SIZE)
+                break;
+            size -= DIGIT_SIZE_STEP;
+        }
+
+        cr.setSourceRGBA(color.red / 255, color.green / 255, color.blue / 255, color.alpha / 255);
+        cr.moveTo(Math.round((width - textWidth) / 2), Math.round((height - textHeight) / 2));
+        PangoCairo.show_layout(cr, layout);
     }
 
     _onButtonPress(actor, event) {
@@ -163,6 +193,7 @@ export const ClockWidget = GObject.registerClass({
 
     setCornerRadius(px) {
         this.actor.set_style(`border-radius: ${px}px;`);
+        this._cornerMask.setGeometry(CARD_SIZE, CARD_SIZE, px);
     }
 
     setTheme(theme) {
@@ -171,7 +202,7 @@ export const ClockWidget = GObject.registerClass({
         this._theme = theme;
         this._themeClass = theme === 'dark' ? 'gw-theme-dark' : 'gw-theme-light';
         this.actor.add_style_class_name(this._themeClass);
-        this._ticks.queue_repaint();
+        this._face.queue_repaint();
     }
 
     destroy() {

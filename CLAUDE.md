@@ -74,6 +74,18 @@ geometry, the clock's tick-ring coordinates, blur being always-on with
 no toggle, theme behavior) applies as specified and supersedes the
 original rougher `~/Pictures/inspo/` references for visual decisions.
 
+Two further user corrections after seeing the clock live, also recorded
+in `docs/design/DESIGN.md` section 7 directly:
+
+- The tick ring lights up per **second**, not per minute (one more tick
+  live every second, resetting each minute) — overriding the design
+  package's "update once a minute, no seconds" rule.
+- Digit font size is **not** trusted from the design package's fixed
+  76px/64px numbers alone — the implementation measures the actual
+  rendered text with the real installed font and shrinks it until it
+  clears the tick ring, since a fallback font (Barlow Condensed/Oswald
+  aren't installed on this machine yet) can be wider than assumed.
+
 ## Commit convention
 
 Every commit has a descriptive title plus a body explaining what

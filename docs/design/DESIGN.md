@@ -108,11 +108,11 @@ Reference: `references/png/clock-light.png`, `clock-dark.png`.
 
 - Digits only: no caption, no region or time zone name, no AM or PM glyph. 12 hour time, no leading zero (9:41, 12:05).
 - Digits centred in the widget: the 80px line box starts 44px from the top. Text is centred horizontally.
-- Digit size: 76px when the hour is 1 to 9. 64px when the hour is 10, 11 or 12. Measured with the real font, the widest two digit hours (12:45, 10:08) are about 142px at 76px, which touches the tick ring because only 142px is clear between the ticks. At 64px they are about 120px, leaving about 11px each side.
+- Digit size: 76px when the hour is 1 to 9, 64px when the hour is 10, 11 or 12 -- as a *starting point* only. The implementation must measure the actual rendered text with the real installed font and shrink below these if needed, so digits never touch or overlap the tick ring regardless of which font is actually available (the 142px/120px clearances below assumed the exact specified font; a fallback font can be wider). This was found to matter in practice: the original spec's fixed sizes overlapped the ring when Barlow Condensed/Oswald weren't installed and a wider system font was substituted.
 - Tick ring: 60 ticks at equal arc length along a rounded rectangle inset 8px from the widget edge with corner radius 14 (22 minus 8). Each tick is 5px long with round caps and points inward from the path.
-- Tick 0 is at top centre and they run clockwise. Elapsed ticks (minutes past the hour) use `--tick-on` and 2.25px width. The rest use `--tick-off` and 1.5px width. At 9:41 there are 41 elapsed ticks.
+- Tick 0 is at top centre and they run clockwise. **Overridden by the user from this spec's original design**: elapsed ticks represent *seconds past the minute*, not minutes past the hour -- one more tick lights up every second, resetting each minute. (The original idea was minutes-past-the-hour, updated once a minute; the user asked for a live per-second ring instead.) Elapsed ticks use `--tick-on` and 2.25px width, the rest use `--tick-off` and 1.5px width.
 - Exact tick coordinates are in `references/clock-ticks.json` (origin top left of the widget). Perimeter of the path is about 583.96px, tick i sits at i / 60 of it.
-- Update once a minute, aligned to the minute boundary. No seconds, no animation.
+- Update every second (per the override above), not once a minute.
 
 ## 8. Contribution graph, 352 x 168
 
