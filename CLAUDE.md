@@ -137,8 +137,12 @@ blurred with Shell.BlurEffect. No settings UI yet — toggle is hardcoded.
 
 ## Status
 
-Foundation + Clock widget implemented (extension scaffold, GSettings
-schema, overlay rendering, drag/drop + persistence, DING collision
-avoidance, preferences checkbox, theme + corner-radius live reactivity).
-Clock is being brought in line with `docs/design/DESIGN.md`'s exact
-spec. GitHub graph, Photo booth, and Calendar are not started yet.
+Foundation + Clock widget implemented and in line with
+`docs/design/DESIGN.md`'s exact spec (blur dropped, see Visual design
+above). GitHub contribution graph widget implemented: public no-auth
+scrape of `github.com/users/<username>/contributions`
+(`lib/githubContributions.js`, `ui/githubFetch.js`), disk-cached and
+refreshed on a timer plus a debounced username-change trigger and a
+manual "Refresh now" button, rendered via `widgets/githubGraph.js`. Not
+yet live-verified end-to-end (requires a session restart). Photo booth
+and Calendar are not started yet.
