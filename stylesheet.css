@@ -7,14 +7,19 @@
     font-family: "Inter", "Adwaita Sans", Cantarell, sans-serif;
 }
 
-.gw-theme-light .gw-card {
+/* Compound selectors (no space): gw-theme-light/dark is added to the same
+   actor as gw-card, not a separate ancestor, so a descendant combinator
+   here would never match -- confirmed the earlier ".gw-theme-light
+   .gw-card" form silently never applied, leaving these cards with no
+   background/ink/shadow at all. */
+.gw-card.gw-theme-light {
     background-color: rgba(255, 255, 255, 0.84);
     color: #17181a;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.70),
                 0 8px 24px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
-.gw-theme-dark .gw-card {
+.gw-card.gw-theme-dark {
     background-color: rgba(28, 30, 32, 0.72);
     color: #f2f4f2;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14),

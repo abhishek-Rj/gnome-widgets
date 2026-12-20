@@ -38,6 +38,12 @@ class RoundedCornerMaskEffect extends Clutter.ShaderEffect {
     }
 
     setGeometry(width, height, radius) {
+        // Temporary diagnostic: the first live test of this effect still
+        // showed sharp corners with no shader-compile error in the journal,
+        // so this confirms (via `journalctl --user | grep gw-corner-mask`)
+        // whether the effect is even being driven with the values we expect,
+        // narrowing a silent logic bug from a compile failure.
+        console.log(`gw-corner-mask: setGeometry(${width}, ${height}, ${radius})`);
         this.set_uniform_float('gw_width', 1, [width]);
         this.set_uniform_float('gw_height', 1, [height]);
         this.set_uniform_float('gw_radius', 1, [radius]);
