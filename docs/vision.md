@@ -70,6 +70,34 @@ or Notification Center. Candidate approaches:
 - **One extension per widget** — independently enable/disable/update
   each, at the cost of more boilerplate and more symlinks.
 
+## Visual reference
+
+The user supplied reference screenshots at `~/Pictures/inspo/` — one
+per widget, all actual macOS/iOS widget gallery captures:
+
+- `clock.png` — rounded-square card, big bold digital time, small
+  tick marks around the border like a clock face.
+- `github-graph.png` — a GitHub-style contribution heatmap grid of
+  green squares on a plain card.
+- `calendar.png` — a month grid with the current day circled in red,
+  month name in red at the top.
+- `photo-booth.png` — a single photo filling a rounded-square card.
+
+Common thread across all four: rounded-square cards, minimal chrome,
+bold/clean typography, soft drop shadow. This is the look each
+widget's own spec should match, on top of the translucent blurred
+background already decided in the architecture doc.
+
+## Photo booth — data source (captured ahead of its own spec)
+
+The photo booth widget must only ever show images from
+`~/Pictures/gallery/` (a folder inside the user's Pictures directory,
+separate from `~/Pictures/inspo/` which is design reference only, not
+widget content) — picking one at random from whatever is in there,
+nothing from anywhere else. The `gallery` folder doesn't exist yet;
+this is a note for when the photo booth widget's own functional spec
+gets written (it's 3rd in the build order, after the GitHub widget).
+
 ## Process notes
 
 - Grill-me / clarifying-question passes are expected throughout — ask

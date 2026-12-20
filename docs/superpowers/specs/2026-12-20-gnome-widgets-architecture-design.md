@@ -34,6 +34,13 @@ stakeholder.
   Icons NG / DING) if the user enables one later: neither occupies the
   other's space — no overlap between a widget and an icon grid cell,
   even though the two are separate, uncoordinated extensions.
+- Every widget supports a light and a dark appearance, auto-following
+  GNOME's own system light/dark preference (`org.gnome.desktop.interface`
+  `color-scheme`) live — no manual per-widget or extension-wide override
+  in v1.
+- Every widget's corner roundness is controlled by one shared,
+  global preferences setting (sharp to fully round) — not configured
+  per widget.
 
 ## Non-goals (v1)
 
@@ -131,6 +138,10 @@ stakeholder.
   can start a drag, at all times — no separate "rearrange mode."
 - **Coexistence with DING**: if a desktop-icons extension is active,
   widgets and icons must not overlap. Each stays in its own area.
+- **Theme**: auto-follow GNOME's system light/dark setting only, live,
+  no manual override.
+- **Corner radius**: one global setting shared by every widget, not
+  per-widget.
 
 ## My calls (flagged for review)
 
