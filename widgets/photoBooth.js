@@ -1,11 +1,10 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
-import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
-import { computeCoverLayout, photoInnerRadius } from '../lib/photoRotation.js';
+import { photoInnerRadius, photoLayerStyle } from '../lib/photoRotation.js';
 
 const DRAG_THRESHOLD_PX = 6;
 const CARD_SIZE = 168;
@@ -16,7 +15,7 @@ const FADE_DURATION_MS = 400;
 // `.ease()` is a GNOME Shell runtime convenience (monkey-patched onto
 // Clutter.Actor.prototype by js/ui/environment.js), not a native Clutter
 // method -- confirmed by reading that file directly. It only exists
-// inside a running GNOME Shell process, same as `global.stage` below.
+// inside a running GNOME Shell process.
 function fadeTo(actor, opacity) {
     actor.remove_all_transitions();
     actor.ease({
@@ -40,6 +39,7 @@ export const PhotoBoothWidget = GObject.registerClass({
         this._dragging = false;
         this._dragStart = null;
         this._actorStart = null;
+        this._cornerRadius = cornerRadius;
 
         this.actor = new St.Widget({
             style_class: 'gw-card',
@@ -58,11 +58,20 @@ export const PhotoBoothWidget = GObject.registerClass({
         this._photoBox.set_size(PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
         this.actor.add_child(this._photoBox);
 
-        this._layerA = new St.Widget({ opacity: 0 });
-        this._layerB = new St.Widget({ opacity: 0 });
+        // Each layer's own `background-image` + `border-radius` (set via
+        // photoLayerStyle) does the cover-crop and the rounding together,
+        // using St's own CSS background painting -- the same mechanism
+        // `.gw-card` already relies on. A St.ImageContent/Cogl approach
+        // was tried first and abandoned: it never rounded (border-radius
+        // only shapes an actor's own background, not its children's
+        // painted content) and depended on an un-live-tested
+        // global.stage/Cogl.Context call chain this avoids entirely.
+        this._layerA = new St.Widget({ opacity: 0, width: PHOTO_BOX_SIZE, height: PHOTO_BOX_SIZE });
+        this._layerB = new St.Widget({ opacity: 0, width: PHOTO_BOX_SIZE, height: PHOTO_BOX_SIZE });
         this._photoBox.add_child(this._layerA);
         this._photoBox.add_child(this._layerB);
         this._activeLayer = this._layerA;
+        this._layerThumbnail = new Map([[this._layerA, null], [this._layerB, null]]);
 
         this.setCornerRadius(cornerRadius);
         this.setTheme(theme);
@@ -72,28 +81,21 @@ export const PhotoBoothWidget = GObject.registerClass({
         this._releaseId = this.actor.connect('button-release-event', this._onButtonRelease.bind(this));
     }
 
-    setPhoto(pixbuf) {
-        const layout = computeCoverLayout(pixbuf.get_width(), pixbuf.get_height(), PHOTO_BOX_SIZE, PHOTO_BOX_SIZE);
-
-        const coglContext = global.stage.context.get_backend().get_cogl_context();
-        const pixels = pixbuf.read_pixel_bytes();
-        const format = pixbuf.get_has_alpha() ? Cogl.PixelFormat.RGBA_8888 : Cogl.PixelFormat.RGB_888;
-        const content = St.ImageContent.new_with_preferred_size(pixbuf.get_width(), pixbuf.get_height());
-        content.set_bytes(
-            coglContext, pixels, format,
-            pixbuf.get_width(), pixbuf.get_height(), pixbuf.get_rowstride());
-
+    setPhoto(thumbnailPath) {
         const incoming = this._activeLayer === this._layerA ? this._layerB : this._layerA;
         const outgoing = this._activeLayer;
 
-        incoming.set_content(content);
-        incoming.set_position(layout.x, layout.y);
-        incoming.set_size(layout.width, layout.height);
+        this._applyThumbnail(incoming, thumbnailPath);
 
         fadeTo(incoming, 255);
         fadeTo(outgoing, 0);
 
         this._activeLayer = incoming;
+    }
+
+    _applyThumbnail(layer, thumbnailPath) {
+        this._layerThumbnail.set(layer, thumbnailPath);
+        layer.set_style(photoLayerStyle(thumbnailPath, photoInnerRadius(this._cornerRadius)));
     }
 
     showEmpty() {
@@ -155,8 +157,18 @@ export const PhotoBoothWidget = GObject.registerClass({
     }
 
     setCornerRadius(px) {
+        this._cornerRadius = px;
         this.actor.set_style(`border-radius: ${px}px;`);
         this._photoBox.set_style(`border-radius: ${photoInnerRadius(px)}px;`);
+
+        // Re-apply to any layer already showing a photo, so the picture's
+        // rounding stays concentric with the card's outer radius even
+        // when the radius changes live, not just at construction time.
+        for (const layer of [this._layerA, this._layerB]) {
+            const thumbnailPath = this._layerThumbnail.get(layer);
+            if (thumbnailPath)
+                this._applyThumbnail(layer, thumbnailPath);
+        }
     }
 
     setTheme(theme) {

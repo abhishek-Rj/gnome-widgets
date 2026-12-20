@@ -12,7 +12,7 @@ import {
 } from './lib/githubContributions.js';
 import { listPhotoFiles } from './ui/photoLibrary.js';
 import { getThumbnail } from './ui/photoThumbnails.js';
-import { pickNextPhoto } from './lib/photoRotation.js';
+import { pickNextPhoto, excludeFailed } from './lib/photoRotation.js';
 
 const GITHUB_DEBOUNCE_MS = 800;
 const GITHUB_REFRESH_INTERVAL_SECONDS = 30 * 60;
@@ -53,6 +53,7 @@ export default class GnomeWidgetsExtension extends Extension {
         this._github = new GithubGraphWidget(radius, 'light');
         this._photo = new PhotoBoothWidget(radius, 'light');
         this._currentPhotoPath = null;
+        this._failedPhotoKeys = new Set();
         this._theme = new ThemeWatcher(theme => {
             this._clock.setTheme(theme);
             this._github.setTheme(theme);
@@ -135,6 +136,9 @@ export default class GnomeWidgetsExtension extends Extension {
                 const py = this._settings.get_int('photo-y');
                 this._overlay.addWidget(this._photo.actor,
                     px < 0 ? PHOTO_DEFAULT_X : px, py < 0 ? PHOTO_DEFAULT_Y : py);
+                // Render right away rather than waiting up to 15s for the
+                // next tick -- same reasoning as the immediate render below.
+                this._rotatePhoto();
             } else {
                 this._overlay.removeWidget(this._photo.actor);
             }
@@ -180,30 +184,48 @@ export default class GnomeWidgetsExtension extends Extension {
     }
 
     _rotatePhoto() {
-        const files = listPhotoFiles();
-        const picked = pickNextPhoto(files.map(f => f.path), this._currentPhotoPath);
-
-        if (picked === null) {
-            this._photo.showEmpty();
-            this._currentPhotoPath = null;
+        // Guard against doing any folder scan or (worst case) a one-time
+        // 400-600ms blocking decode for a widget that isn't even visible --
+        // photo-enabled defaults to false, so this matters for most users
+        // until they turn it on.
+        if (!this._photoVisible)
             return;
+
+        try {
+            const files = excludeFailed(listPhotoFiles(), this._failedPhotoKeys);
+            const picked = pickNextPhoto(files.map(f => f.path), this._currentPhotoPath);
+
+            if (picked === null) {
+                this._photo.showEmpty();
+                this._currentPhotoPath = null;
+                return;
+            }
+
+            if (picked === this._currentPhotoPath)
+                return;
+
+            const entry = files.find(f => f.path === picked);
+            const thumbnailPath = getThumbnail(entry.path, entry.mtimeSeconds);
+            if (thumbnailPath === null) {
+                // Corrupt/undecodable file -- remember it so the next
+                // tick's pickNextPhoto excludes it instead of looping on
+                // the same pick, and leave the current photo showing.
+                this._failedPhotoKeys.add(`${entry.path}:${entry.mtimeSeconds}`);
+                return;
+            }
+
+            this._photo.setPhoto(thumbnailPath);
+            this._currentPhotoPath = picked;
+        } catch (e) {
+            // This render path (St CSS background-image, GdkPixbuf decode,
+            // the rotation timer callback itself) has never run inside a
+            // live Shell before this extension's first real session
+            // restart. An uncaught exception here would either kill the
+            // timer silently or, if thrown from the immediate call in
+            // enable(), leave the extension in ERROR state with disable()
+            // never running -- cheap insurance either way.
+            logError(e, 'gnome-widgets: photo booth rotation failed');
         }
-
-        if (picked === this._currentPhotoPath)
-            return;
-
-        const entry = files.find(f => f.path === picked);
-        const pixbuf = getThumbnail(entry.path, entry.mtimeSeconds);
-        if (pixbuf === null) {
-            // Corrupt/undecodable file -- leave the current photo showing
-            // and leave _currentPhotoPath unchanged, so the next tick's
-            // pickNextPhoto treats this file as excludable and tries a
-            // different one rather than looping on the same pick.
-            return;
-        }
-
-        this._photo.setPhoto(pixbuf);
-        this._currentPhotoPath = picked;
     }
 
     _renderGithubGrid(days) {
@@ -301,5 +323,6 @@ export default class GnomeWidgetsExtension extends Extension {
         this._githubVisible = null;
         this._photoVisible = null;
         this._currentPhotoPath = null;
+        this._failedPhotoKeys = null;
     }
 }
