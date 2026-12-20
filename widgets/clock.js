@@ -50,6 +50,14 @@ export const ClockWidget = GObject.registerClass({
             reactive: true,
             width: CARD_SIZE,
             height: CARD_SIZE,
+            // The CSS box-shadow's blur paints outside the actor's own
+            // 168x168 box, expanding its paint volume -- the round-mask
+            // shader below assumes the captured texture is exactly 168x168,
+            // so that overflow showed up as a faint square remnant at each
+            // corner instead of being clipped to the rounded shape. Clipping
+            // to the allocation keeps everything (shadow included) strictly
+            // inside the box this widget actually claims.
+            clip_to_allocation: true,
         });
 
         // One drawing surface for both the tick ring and the digits: drawing
@@ -127,11 +135,6 @@ export const ClockWidget = GObject.registerClass({
         baseFont.set_family('Barlow Condensed');
         baseFont.set_weight(Pango.Weight.BOLD);
         const color = area.get_theme_node().get_foreground_color();
-
-        if (!this._loggedFont) {
-            this._loggedFont = true;
-            console.log(`gw-clock: forced font = "${baseFont.to_string()}"`);
-        }
 
         let size = clockDigitFontSize(now);
         let layout, textWidth, textHeight;
