@@ -145,4 +145,9 @@ scrape of `github.com/users/<username>/contributions`
 refreshed on a timer plus a debounced username-change trigger and a
 manual "Refresh now" button, rendered via `widgets/githubGraph.js`. Not
 yet live-verified end-to-end (requires a session restart). Photo booth
-and Calendar are not started yet.
+widget implemented: hardcoded `~/Pictures/gallery/` source, 15-second
+rotation with a 400ms cross-fade, photos decoded once and cached as
+small thumbnails under `~/.cache/gnome-widgets/photo-thumbs/`
+(`lib/photoRotation.js`, `ui/photoLibrary.js`, `ui/photoThumbnails.js`,
+`widgets/photoBooth.js`). Not yet live-verified end-to-end (requires a
+session restart). Calendar is not started yet.

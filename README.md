@@ -5,9 +5,9 @@ contribution graph, a photo booth, and a calendar — solid-color cards
 that live directly on the desktop, always visible, at the same layer
 as desktop icons.
 
-> **Status:** early development. Foundation, Clock, and GitHub
-> contribution graph widgets implemented; Photo booth and Calendar are
-> not started yet.
+> **Status:** early development. Foundation, Clock, GitHub contribution
+> graph, and Photo booth widgets implemented; Calendar is not started
+> yet.
 
 ## How it works
 
