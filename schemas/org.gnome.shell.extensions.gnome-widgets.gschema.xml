@@ -38,5 +38,17 @@
       <default>0</default>
       <summary>Bumped by the prefs "Refresh now" button to request an immediate re-fetch</summary>
     </key>
+    <key name="photo-enabled" type="b">
+      <default>false</default>
+      <summary>Whether the photo booth widget is shown</summary>
+    </key>
+    <key name="photo-x" type="i">
+      <default>-1</default>
+      <summary>Photo booth widget x position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="photo-y" type="i">
+      <default>-1</default>
+      <summary>Photo booth widget y position (-1 = unset, use default spawn position)</summary>
+    </key>
   </schema>
 </schemalist>

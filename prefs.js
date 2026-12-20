@@ -21,6 +21,10 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         widgetsGroup.add(githubRow);
         settings.bind('github-enabled', githubRow, 'active', Gio.SettingsBindFlags.DEFAULT);
 
+        const photoRow = new Adw.SwitchRow({ title: 'Photo booth' });
+        widgetsGroup.add(photoRow);
+        settings.bind('photo-enabled', photoRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
         const githubGroup = new Adw.PreferencesGroup({ title: 'GitHub' });
         page.add(githubGroup);
 
