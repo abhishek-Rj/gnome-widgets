@@ -50,5 +50,17 @@
       <default>-1</default>
       <summary>Photo booth widget y position (-1 = unset, use default spawn position)</summary>
     </key>
+    <key name="calendar-enabled" type="b">
+      <default>true</default>
+      <summary>Whether the calendar widget is shown</summary>
+    </key>
+    <key name="calendar-x" type="i">
+      <default>-1</default>
+      <summary>Calendar widget x position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="calendar-y" type="i">
+      <default>-1</default>
+      <summary>Calendar widget y position (-1 = unset, use default spawn position)</summary>
+    </key>
   </schema>
 </schemalist>

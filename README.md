@@ -6,8 +6,7 @@ that live directly on the desktop, always visible, at the same layer
 as desktop icons.
 
 > **Status:** early development. Foundation, Clock, GitHub contribution
-> graph, and Photo booth widgets implemented; Calendar is not started
-> yet.
+> graph, Photo booth, and Calendar widgets implemented.
 
 ## How it works
 

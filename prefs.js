@@ -25,6 +25,10 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         widgetsGroup.add(photoRow);
         settings.bind('photo-enabled', photoRow, 'active', Gio.SettingsBindFlags.DEFAULT);
 
+        const calendarRow = new Adw.SwitchRow({ title: 'Calendar' });
+        widgetsGroup.add(calendarRow);
+        settings.bind('calendar-enabled', calendarRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
         const githubGroup = new Adw.PreferencesGroup({ title: 'GitHub' });
         page.add(githubGroup);
 

@@ -157,4 +157,9 @@ rotation with a 400ms cross-fade, photos decoded once and cached as
 small thumbnails under `~/.cache/gnome-widgets/photo-thumbs/`
 (`lib/photoRotation.js`, `ui/photoLibrary.js`, `ui/photoThumbnails.js`,
 `widgets/photoBooth.js`). Not yet live-verified end-to-end (requires a
-session restart). Calendar is not started yet.
+session restart). Calendar widget implemented: current month, today
+circled in red, self-contained and self-redrawing on a 60-second timer
+like the clock widget, no network or disk state of its own
+(`lib/calendarGrid.js`, `widgets/calendar.js`). Not yet live-verified
+end-to-end (requires a session restart). All four v1 widgets are now
+implemented.

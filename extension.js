@@ -6,6 +6,7 @@ import { ThemeWatcher } from './ui/theme.js';
 import { ClockWidget } from './widgets/clock.js';
 import { GithubGraphWidget } from './widgets/githubGraph.js';
 import { PhotoBoothWidget } from './widgets/photoBooth.js';
+import { CalendarWidget } from './widgets/calendar.js';
 import { fetchContributionsHtml, loadCache, saveCache } from './ui/githubFetch.js';
 import {
     parseContributionsHtml, selectWindow, computeLevels, layoutGrid, resolveRenderDays,
@@ -21,6 +22,8 @@ const GITHUB_DEFAULT_Y = 228;
 const PHOTO_DEFAULT_X = 224;
 const PHOTO_DEFAULT_Y = 40;
 const PHOTO_ROTATION_INTERVAL_SECONDS = 15;
+const CALENDAR_DEFAULT_X = 40;
+const CALENDAR_DEFAULT_Y = 412;
 
 export default class GnomeWidgetsExtension extends Extension {
     enable() {
@@ -48,16 +51,25 @@ export default class GnomeWidgetsExtension extends Extension {
             photoY = PHOTO_DEFAULT_Y;
         }
 
+        let calendarX = this._settings.get_int('calendar-x');
+        let calendarY = this._settings.get_int('calendar-y');
+        if (calendarX < 0 || calendarY < 0) {
+            calendarX = CALENDAR_DEFAULT_X;
+            calendarY = CALENDAR_DEFAULT_Y;
+        }
+
         this._overlay = new OverlayManager();
         this._clock = new ClockWidget(radius, 'light');
         this._github = new GithubGraphWidget(radius, 'light');
         this._photo = new PhotoBoothWidget(radius, 'light');
+        this._calendar = new CalendarWidget(radius, 'light');
         this._currentPhotoPath = null;
         this._failedPhotoKeys = new Set();
         this._theme = new ThemeWatcher(theme => {
             this._clock.setTheme(theme);
             this._github.setTheme(theme);
             this._photo.setTheme(theme);
+            this._calendar.setTheme(theme);
         });
 
         this._clockVisible = this._settings.get_boolean('clock-enabled');
@@ -71,6 +83,10 @@ export default class GnomeWidgetsExtension extends Extension {
         this._photoVisible = this._settings.get_boolean('photo-enabled');
         if (this._photoVisible)
             this._overlay.addWidget(this._photo.actor, photoX, photoY);
+
+        this._calendarVisible = this._settings.get_boolean('calendar-enabled');
+        if (this._calendarVisible)
+            this._overlay.addWidget(this._calendar.actor, calendarX, calendarY);
 
         this._positionChangedId = this._clock.connect('position-changed', (_clock, px, py) => {
             this._settings.set_int('clock-x', px);
@@ -87,11 +103,17 @@ export default class GnomeWidgetsExtension extends Extension {
             this._settings.set_int('photo-y', py);
         });
 
+        this._calendarPositionChangedId = this._calendar.connect('position-changed', (_calendar, px, py) => {
+            this._settings.set_int('calendar-x', px);
+            this._settings.set_int('calendar-y', py);
+        });
+
         this._radiusChangedId = this._settings.connect('changed::corner-radius', () => {
             const newRadius = this._settings.get_int('corner-radius');
             this._clock.setCornerRadius(newRadius);
             this._github.setCornerRadius(newRadius);
             this._photo.setCornerRadius(newRadius);
+            this._calendar.setCornerRadius(newRadius);
         });
 
         this._enabledChangedId = this._settings.connect('changed::clock-enabled', () => {
@@ -141,6 +163,22 @@ export default class GnomeWidgetsExtension extends Extension {
                 this._rotatePhoto();
             } else {
                 this._overlay.removeWidget(this._photo.actor);
+            }
+        });
+
+        this._calendarEnabledChangedId = this._settings.connect('changed::calendar-enabled', () => {
+            const enabled = this._settings.get_boolean('calendar-enabled');
+            if (enabled === this._calendarVisible)
+                return;
+
+            this._calendarVisible = enabled;
+            if (enabled) {
+                const px = this._settings.get_int('calendar-x');
+                const py = this._settings.get_int('calendar-y');
+                this._overlay.addWidget(this._calendar.actor,
+                    px < 0 ? CALENDAR_DEFAULT_X : px, py < 0 ? CALENDAR_DEFAULT_Y : py);
+            } else {
+                this._overlay.removeWidget(this._calendar.actor);
             }
         });
 
@@ -285,6 +323,8 @@ export default class GnomeWidgetsExtension extends Extension {
         this._githubRefreshNonceChangedId = null;
         this._settings.disconnect(this._photoEnabledChangedId);
         this._photoEnabledChangedId = null;
+        this._settings.disconnect(this._calendarEnabledChangedId);
+        this._calendarEnabledChangedId = null;
 
         this._clock.disconnect(this._positionChangedId);
         this._positionChangedId = null;
@@ -292,6 +332,8 @@ export default class GnomeWidgetsExtension extends Extension {
         this._githubPositionChangedId = null;
         this._photo.disconnect(this._photoPositionChangedId);
         this._photoPositionChangedId = null;
+        this._calendar.disconnect(this._calendarPositionChangedId);
+        this._calendarPositionChangedId = null;
 
         if (this._githubDebounceId) {
             GLib.source_remove(this._githubDebounceId);
@@ -311,17 +353,20 @@ export default class GnomeWidgetsExtension extends Extension {
         this._clock.destroy();
         this._github.destroy();
         this._photo.destroy();
+        this._calendar.destroy();
         this._overlay.destroy();
 
         this._theme = null;
         this._clock = null;
         this._github = null;
         this._photo = null;
+        this._calendar = null;
         this._overlay = null;
         this._settings = null;
         this._clockVisible = null;
         this._githubVisible = null;
         this._photoVisible = null;
+        this._calendarVisible = null;
         this._currentPhotoPath = null;
         this._failedPhotoKeys = null;
     }
