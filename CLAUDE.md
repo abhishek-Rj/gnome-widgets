@@ -11,6 +11,13 @@ inspired by macOS widget design.
 - Deployment: the extension directory is **symlinked** into
   `~/.local/share/gnome-shell/extensions/<uuid>`, not copied. Never `cp`
   built output there — always `ln -s`.
+- `schemas/gschemas.compiled` is a generated build artifact,
+  git-ignored on purpose — but the extension (including its prefs
+  window) can't read any GSettings key without it, and nothing
+  regenerates it automatically since there's no install/build step in
+  this symlinked setup. Run `glib-compile-schemas schemas/` after a
+  fresh clone and after any edit to the `.gschema.xml` file, or prefs
+  fails with "Failed to open file .../gschemas.compiled".
 - Tracked with git from the start; see commit convention below.
 
 ## Planned widgets (v1 build order)
