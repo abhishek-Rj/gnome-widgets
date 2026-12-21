@@ -104,3 +104,9 @@ npm test
 Everything that touches live GNOME Shell UI (actor rendering,
 `Shell.BlurEffect`, GSettings, system theme, Desktop Icons NG) is glue
 code that can only be verified by hand in a real session.
+
+## License
+
+[MIT](LICENSE) — the bundled Barlow Condensed font
+(`assets/fonts/`) is licensed separately under the SIL Open Font
+License (see `assets/fonts/OFL.txt`).
