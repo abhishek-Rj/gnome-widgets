@@ -78,6 +78,19 @@ to an existing extension's code, after a full session restart
 (log out, log back in — there is no in-place reload on Wayland). Run
 `scripts/install.sh`, then log out/in, then enable it.
 
+## Uninstall
+
+```bash
+bash scripts/uninstall.sh
+```
+
+`scripts/uninstall.sh` reverses exactly what `scripts/install.sh` did:
+it disables the extension if it's enabled, removes the symlink at
+`~/.local/share/gnome-shell/extensions/gnome-widgets@abhishekraj.xyz`
+(only if that path is actually a symlink — it refuses to touch
+anything else there), and removes the per-user Barlow Condensed Bold
+font file it installed. It never touches this repo itself.
+
 ## Running tests
 
 Pure logic (drag-threshold math, rectangle overlap, theme resolution,
@@ -91,31 +104,3 @@ npm test
 Everything that touches live GNOME Shell UI (actor rendering,
 `Shell.BlurEffect`, GSettings, system theme, Desktop Icons NG) is glue
 code that can only be verified by hand in a real session.
-
-## Commit convention
-
-Every commit has a descriptive title plus a body explaining what
-changed and why. Title prefixes:
-
-| Prefix      | Meaning                                                  |
-|-------------|-----------------------------------------------------------|
-| `feat:`     | a new capability or new widget                            |
-| `add:`      | a new supporting piece (asset, dependency, scaffold)       |
-| `improve:`  | an enhancement to something that already exists            |
-| `fix:`      | a bug fix                                                  |
-| `docs:`     | documentation only                                         |
-| `chore:`    | repo maintenance, no behavior change                       |
-
-## Project layout
-
-```
-metadata.json       extension manifest
-extension.js        Extension subclass: enable()/disable()
-prefs.js            preferences window (checkbox list, corner-radius slider)
-schemas/            GSettings schema (source XML, compiled output is gitignored)
-lib/                pure, framework-free logic + its unit tests
-ui/                 GNOME Shell glue: overlay layer, theme watcher, DING interop
-widgets/            individual widget implementations (clock, ...)
-scripts/install.sh  schema compile + symlink installer
-docs/                design docs, specs, and implementation plans
-```

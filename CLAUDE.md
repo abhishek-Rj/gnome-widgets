@@ -118,6 +118,21 @@ in `docs/design/DESIGN.md` section 7 directly:
   further low-risk approach left to try without another live-test
   round-trip.
 
+## Project layout
+
+```
+metadata.json          extension manifest
+extension.js           Extension subclass: enable()/disable()
+prefs.js               preferences window (checkbox list, corner-radius slider)
+schemas/               GSettings schema (source XML, compiled output is gitignored)
+lib/                   pure, framework-free logic + its unit tests
+ui/                    GNOME Shell glue: overlay layer, theme watcher, DING interop
+widgets/               clock, githubGraph, photoBooth, calendar
+scripts/install.sh     schema compile + symlink + font installer
+scripts/uninstall.sh   reverses install.sh
+docs/                  design docs, specs, and implementation plans
+```
+
 ## Commit convention
 
 Every commit has a descriptive title plus a body explaining what
