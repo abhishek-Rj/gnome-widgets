@@ -78,6 +78,24 @@ to an existing extension's code, after a full session restart
 (log out, log back in — there is no in-place reload on Wayland). Run
 `scripts/install.sh`, then log out/in, then enable it.
 
+## Setup after install
+
+Open preferences (`gnome-extensions prefs gnome-widgets@abhishekraj.xyz`,
+or find "GNOME Widgets" in the Extensions app) to turn widgets on/off.
+Clock and Calendar need nothing else and are on by default. The other
+two need a one-time setup step each, and are off by default until you
+do it:
+
+- **GitHub contribution graph** — type your GitHub username into the
+  "Username" field under the "GitHub" group in preferences, then turn
+  its switch on. It scrapes your public contributions page
+  (`github.com/users/<username>/contributions`), so no token or login
+  is needed — just a real, public GitHub username.
+- **Photo booth** — put the photos you want it to rotate through in
+  `~/Pictures/gallery/` (create the folder if it doesn't exist yet),
+  then turn its switch on. This folder path isn't configurable in the
+  preferences UI yet.
+
 ## Uninstall
 
 ```bash
