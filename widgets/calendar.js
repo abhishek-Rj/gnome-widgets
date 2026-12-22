@@ -13,12 +13,15 @@ import {
 
 const DRAG_THRESHOLD_PX = 6;
 const CARD_SIZE = 168;
-const PADDING = 16;
+// DESIGN.md specifies 16px padding (matching the other three widgets),
+// but the user found it too much whitespace live and asked to reduce it
+// specifically for this widget -- a deliberate deviation, not a bug.
+const PADDING = 12;
 const MONTH_LABEL_HEIGHT = 14;
 const MONTH_WEEKDAY_GAP = 6;
 const WEEKDAY_ROW_HEIGHT = 12;
 const WEEKDAY_GRID_GAP = 4;
-const GRID_CONTENT_WIDTH = 136;
+const GRID_CONTENT_WIDTH = CARD_SIZE - 2 * PADDING;
 const GRID_COLUMNS = 7;
 const MONTH_LABEL_SIZE = 11;
 const WEEKDAY_LABEL_SIZE = 10;
@@ -161,7 +164,14 @@ export const CalendarWidget = GObject.registerClass({
     }
 
     _layoutText(area, text, size, bold) {
+        // .gw-card's CSS font-family is "Inter, Adwaita Sans, Cantarell,
+        // sans-serif", but Inter isn't installed on this system and Pango
+        // falls back to fontconfig's own default (Noto Sans) rather than
+        // walking the rest of that list -- the same class of CSS-cascade
+        // unreliability already documented for the clock widget. Force the
+        // family fontconfig actually has, rather than trust the cascade.
         const font = area.get_theme_node().get_font().copy();
+        font.set_family('Adwaita Sans');
         font.set_absolute_size(size * Pango.SCALE);
         if (bold)
             font.set_weight(Pango.Weight.BOLD);
