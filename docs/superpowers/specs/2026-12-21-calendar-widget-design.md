@@ -230,8 +230,13 @@ widget has to survive for days at a time.
   and resized per label via `PangoCairo.create_layout` +
   `layout.get_pixel_size()` for true centering. Month label and weekday
   letters are bold (`Pango.Weight.BOLD`), matching both reference
-  renders' visibly heavier stroke; date numerals are regular weight
-  except today's (explicitly specified as bold in DESIGN.md).
+  renders' visibly heavier stroke. **Revised after a closer look at the
+  reference renders**: date numerals are bold in weekday columns and
+  regular weight in weekend columns (plus today's, always bold,
+  per DESIGN.md) — a genuine stroke-weight difference visible in both
+  `calendar-light.png` and `calendar-dark.png`, not just the lighter
+  `--ink-2` color reading as thinner. The original version of this doc
+  said numerals were regular weight except today's, missing this.
 - GSettings: `calendar-enabled` (bool, default **`true`** — unlike
   GitHub/Photo, which default to `false` because they need the user's
   own content in place first to be useful, Calendar needs zero

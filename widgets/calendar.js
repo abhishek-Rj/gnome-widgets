@@ -146,9 +146,15 @@ export const CalendarWidget = GObject.registerClass({
                     cr.fill();
                 }
 
-                const color = isToday ? ON_ACCENT : isWeekendColumn(col) ? colors.ink2 : colors.ink;
+                const isWeekend = isWeekendColumn(col);
+                const color = isToday ? ON_ACCENT : isWeekend ? colors.ink2 : colors.ink;
+                // The reference renders show weekday-column numerals bold and
+                // weekend-column numerals regular weight -- a genuine stroke-
+                // weight difference, not just the lighter --ink-2 color
+                // reading as thinner. DESIGN.md's text only calls out color.
+                const bold = isToday || !isWeekend;
                 const { width: textWidth, height: textHeight, layout } =
-                    this._layoutText(area, String(dayNumber), numeralSize, isToday);
+                    this._layoutText(area, String(dayNumber), numeralSize, bold);
                 this._paintLayout(cr, layout, cellCenterX - textWidth / 2, cellCenterY - textHeight / 2, color);
             }
         }
