@@ -25,6 +25,8 @@ const GRID_CONTENT_WIDTH = CARD_SIZE - 2 * PADDING;
 const GRID_COLUMNS = 7;
 const MONTH_LABEL_SIZE = 11;
 const WEEKDAY_LABEL_SIZE = 10;
+// The family name inside assets/fonts/Inter_18pt-Bold.ttf, not plain "Inter".
+const FONT_FAMILY = 'Inter 18pt';
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 // Exact tokens from docs/design/references/tokens.css.
@@ -105,7 +107,7 @@ export const CalendarWidget = GObject.registerClass({
 
     _drawMonthLabel(cr, area, text, colors) {
         const { width: textWidth, height: textHeight, layout } =
-            this._layoutText(area, text, MONTH_LABEL_SIZE, true);
+            this._layoutText(area, text, MONTH_LABEL_SIZE);
         const y = PADDING + (MONTH_LABEL_HEIGHT - textHeight) / 2;
         this._paintLayout(cr, layout, PADDING, y, colors.redText);
     }
@@ -117,7 +119,7 @@ export const CalendarWidget = GObject.registerClass({
         for (let col = 0; col < GRID_COLUMNS; col++) {
             const color = isWeekendColumn(col) ? colors.ink2 : colors.ink;
             const { width: textWidth, height: textHeight, layout } =
-                this._layoutText(area, WEEKDAY_LETTERS[col], WEEKDAY_LABEL_SIZE, true);
+                this._layoutText(area, WEEKDAY_LETTERS[col], WEEKDAY_LABEL_SIZE);
             const cellX = PADDING + col * columnWidth;
             const x = cellX + (columnWidth - textWidth) / 2;
             const y = rowY + (WEEKDAY_ROW_HEIGHT - textHeight) / 2;
@@ -149,32 +151,20 @@ export const CalendarWidget = GObject.registerClass({
                     cr.fill();
                 }
 
-                const isWeekend = isWeekendColumn(col);
-                const color = isToday ? ON_ACCENT : isWeekend ? colors.ink2 : colors.ink;
-                // The reference renders show weekday-column numerals bold and
-                // weekend-column numerals regular weight -- a genuine stroke-
-                // weight difference, not just the lighter --ink-2 color
-                // reading as thinner. DESIGN.md's text only calls out color.
-                const bold = isToday || !isWeekend;
+                const color = isToday ? ON_ACCENT : isWeekendColumn(col) ? colors.ink2 : colors.ink;
                 const { width: textWidth, height: textHeight, layout } =
-                    this._layoutText(area, String(dayNumber), numeralSize, bold);
+                    this._layoutText(area, String(dayNumber), numeralSize);
                 this._paintLayout(cr, layout, cellCenterX - textWidth / 2, cellCenterY - textHeight / 2, color);
             }
         }
     }
 
-    _layoutText(area, text, size, bold) {
-        // .gw-card's CSS font-family is "Inter, Adwaita Sans, Cantarell,
-        // sans-serif", but Inter isn't installed on this system and Pango
-        // falls back to fontconfig's own default (Noto Sans) rather than
-        // walking the rest of that list -- the same class of CSS-cascade
-        // unreliability already documented for the clock widget. Force the
-        // family fontconfig actually has, rather than trust the cascade.
+    _layoutText(area, text, size) {
+        // Forced in code because the CSS font-family cascade is unreliable here.
         const font = area.get_theme_node().get_font().copy();
-        font.set_family('Adwaita Sans');
+        font.set_family(FONT_FAMILY);
+        font.set_weight(Pango.Weight.BOLD);
         font.set_absolute_size(size * Pango.SCALE);
-        if (bold)
-            font.set_weight(Pango.Weight.BOLD);
 
         const layout = PangoCairo.create_layout(area.get_context());
         layout.set_font_description(font);

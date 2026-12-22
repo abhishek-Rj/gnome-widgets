@@ -109,6 +109,10 @@ in `docs/design/DESIGN.md` section 7 directly:
   forced explicitly in code (`widgets/clock.js`'s `_drawDigits`)
   rather than left to the CSS `font-family` cascade — CSS alone did
   not reliably apply it in testing.
+- The calendar's text is likewise forced in code to the bundled Inter
+  Bold (`assets/fonts/Inter_18pt-Bold.ttf`, whose family name is
+  `Inter 18pt`), all of it bold, with 12px padding instead of the
+  design's 16px at the user's request.
 - Blur was dropped (see Visual design above) after `Shell.BlurEffect`
   combined with corner rounding in ways that, on this system, either
   left a visible artifact at the corners or silently stopped blurring

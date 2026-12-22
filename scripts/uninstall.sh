@@ -20,11 +20,14 @@ else
   echo "${LINK} does not exist; already uninstalled"
 fi
 
-# Reverse the per-user font install.sh performed for the clock widget.
+# Reverse the per-user font installs for the clock and calendar widgets.
 FONT_DIR="${HOME}/.local/share/fonts"
-FONT_FILE="${FONT_DIR}/BarlowCondensed-Bold.ttf"
-if [ -f "${FONT_FILE}" ]; then
-  rm -f "${FONT_FILE}"
+for font in BarlowCondensed-Bold.ttf Inter_18pt-Bold.ttf; do
+  if [ -f "${FONT_DIR}/${font}" ]; then
+    rm -f "${FONT_DIR}/${font}"
+    echo "Removed ${FONT_DIR}/${font}"
+  fi
+done
+if [ -d "${FONT_DIR}" ]; then
   fc-cache -f "${FONT_DIR}" >/dev/null
-  echo "Removed ${FONT_FILE}"
 fi

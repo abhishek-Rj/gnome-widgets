@@ -20,12 +20,14 @@ fi
 ln -s "${REPO_DIR}" "${LINK}"
 echo "Linked ${LINK} -> ${REPO_DIR}"
 
-# The clock widget needs Barlow Condensed Bold specifically (assets/fonts/)
-# and it isn't installed system-wide here, so register it as a per-user font.
-# GNOME Shell's own Pango font map is built once at process startup, so this
-# still needs a session restart to take effect, same as any other code change.
+# The clock needs Barlow Condensed Bold and the calendar needs Inter Bold
+# (assets/fonts/), so register both as per-user fonts. GNOME Shell's own Pango
+# font map is built once at process startup, so this still needs a session
+# restart to take effect, same as any other code change.
 FONT_DIR="${HOME}/.local/share/fonts"
 mkdir -p "${FONT_DIR}"
-cp -f "${REPO_DIR}/assets/fonts/BarlowCondensed-Bold.ttf" "${FONT_DIR}/"
+for font in BarlowCondensed-Bold.ttf Inter_18pt-Bold.ttf; do
+  cp -f "${REPO_DIR}/assets/fonts/${font}" "${FONT_DIR}/"
+  echo "Installed ${font} to ${FONT_DIR}"
+done
 fc-cache -f "${FONT_DIR}" >/dev/null
-echo "Installed Barlow Condensed Bold to ${FONT_DIR}"

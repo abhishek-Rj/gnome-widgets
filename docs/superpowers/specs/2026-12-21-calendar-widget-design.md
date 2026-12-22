@@ -223,20 +223,13 @@ widget has to survive for days at a time.
   purely about the widget's own rendering cadence, not external data,
   so it doesn't belong in `extension.js` the way the GitHub widget's
   network-refresh timer does.
-- Text rendering mirrors `widgets/clock.js`'s established pattern
-  exactly: `area.get_theme_node().get_font()` as the base font (so
-  `--font-ui` still cascades normally — no forced family override is
-  needed here, unlike the clock's Barlow Condensed situation), copied
-  and resized per label via `PangoCairo.create_layout` +
-  `layout.get_pixel_size()` for true centering. Month label and weekday
-  letters are bold (`Pango.Weight.BOLD`), matching both reference
-  renders' visibly heavier stroke. **Revised after a closer look at the
-  reference renders**: date numerals are bold in weekday columns and
-  regular weight in weekend columns (plus today's, always bold,
-  per DESIGN.md) — a genuine stroke-weight difference visible in both
-  `calendar-light.png` and `calendar-dark.png`, not just the lighter
-  `--ink-2` color reading as thinner. The original version of this doc
-  said numerals were regular weight except today's, missing this.
+- Text rendering mirrors `widgets/clock.js`'s pattern: the theme node's
+  font, copied and resized per label via `PangoCairo.create_layout` +
+  `layout.get_pixel_size()` for true centering. **Revised after live
+  testing**: the family is forced to the bundled Inter Bold (`Inter
+  18pt`), and all text is bold, weekend dates included, per DESIGN.md's
+  "Dates: 12px, weight 700". Padding is 12px, not 16px, at the user's
+  request.
 - GSettings: `calendar-enabled` (bool, default **`true`** — unlike
   GitHub/Photo, which default to `false` because they need the user's
   own content in place first to be useful, Calendar needs zero

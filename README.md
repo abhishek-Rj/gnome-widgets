@@ -106,8 +106,8 @@ bash scripts/uninstall.sh
 it disables the extension if it's enabled, removes the symlink at
 `~/.local/share/gnome-shell/extensions/gnome-widgets@abhishekraj.xyz`
 (only if that path is actually a symlink — it refuses to touch
-anything else there), and removes the per-user Barlow Condensed Bold
-font file it installed. It never touches this repo itself.
+anything else there), and removes the two per-user
+font files it installed (Barlow Condensed Bold and Inter Bold). It never touches this repo itself.
 
 ## Running tests
 
@@ -125,6 +125,6 @@ code that can only be verified by hand in a real session.
 
 ## License
 
-[MIT](LICENSE) — the bundled Barlow Condensed font
-(`assets/fonts/`) is licensed separately under the SIL Open Font
-License (see `assets/fonts/OFL.txt`).
+[MIT](LICENSE) — the bundled fonts in `assets/fonts/` are licensed
+separately under the SIL Open Font License: Barlow Condensed
+(`assets/fonts/OFL.txt`) and Inter (`assets/fonts/Inter-OFL.txt`).
