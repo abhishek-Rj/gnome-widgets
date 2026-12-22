@@ -10,7 +10,8 @@ build order (after Clock and the GitHub contribution graph).
 
 - A 168x168 card containing a 156x156 "cover"-cropped photo, inset 6px
   from the card's own edge.
-- Rotate to a new random photo from the folder every 15 seconds,
+- Rotate to a new random photo from the folder every 15 seconds
+  by default (adjustable in prefs, see Decided),
   cross-fading over 400ms.
 - Never show the same photo twice in a row when more than one photo
   exists in the folder.
@@ -24,7 +25,7 @@ build order (after Clock and the GitHub contribution graph).
 
 ## Non-goals
 
-- No configurable folder path or rotation interval anywhere in prefs
+- No configurable folder path anywhere in prefs
   (`CLAUDE.md`'s explicit override of the original design package).
 - No captions, overlays, click-to-advance, or any interactivity beyond
   the existing free dragging (DESIGN.md §9: "No caption, no overlay";
@@ -52,7 +53,7 @@ Carried verbatim from `CLAUDE.md` / `docs/design/DESIGN.md`:
 
 - 168x168 unit size (DESIGN.md §3, §9).
 - Hardcoded source `~/Pictures/gallery/`, random pick only, no
-  configurable folder/interval (`CLAUDE.md` override).
+  configurable folder (`CLAUDE.md` override).
 - Picture content box 156x156, `object-fit: cover`, centred (DESIGN.md
   §9).
 - Frame inset 6px (DESIGN.md §9).
@@ -159,7 +160,7 @@ pre-scaled thumbnails instead of JSON:
   scaled result to the cache. This is the one remaining blocking
   moment — accepted, because it happens once per unique photo ever
   (the cache persists across rotations and restarts), not once per
-  15-second tick, and a new-photo cache miss only ever affects the
+  rotation tick, and a new-photo cache miss only ever affects the
   rotation that happens to land on that specific new file.
 - This mirrors `ui/githubFetch.js`'s existing cache-or-fetch shape
   closely enough to read as the same pattern, not a new one.
@@ -172,7 +173,10 @@ pre-scaled thumbnails instead of JSON:
   tick) and the GitHub graph (`extension.js` renders cached data
   immediately specifically so a configured widget never sits blank
   waiting for its timer).
-- Rotation interval: **15 seconds**, hardcoded.
+- Rotation interval: **15 seconds** by default. **Revised 2026-12-22**
+  at the user's request: originally hardcoded, now adjustable in prefs
+  from 5 to 3600 seconds. A change restarts the timer immediately; the
+  current photo stays until the new interval ends.
 - Pick: pure, testable: `pickNextPhoto(files, currentFile) -> string | null`.
   - `files.length === 0` → returns `null` (empty/unreadable folder; the
     orchestrator renders the empty frame).
@@ -187,7 +191,7 @@ pre-scaled thumbnails instead of JSON:
     already showing, don't re-decode, re-cache, or re-run the
     cross-fade — leave the current render alone. This keeps a
     single-photo gallery static (no pointless fade-into-itself every
-    15 seconds) without making the picker itself return `null` for a
+    tick) without making the picker itself return `null` for a
     case that genuinely has a photo to show.
 - Candidate filtering: filenames matching common raster extensions
   (`.png .jpg .jpeg .webp .gif .bmp`, case-insensitive). Pure,
@@ -205,7 +209,7 @@ pre-scaled thumbnails instead of JSON:
 - Empty/unreadable folder: render the frame with no picture content
   (just the `.gw-card` background, no special placeholder graphic —
   same philosophy as the GitHub graph's "just empty dots" decision),
-  keep the 15-second timer running so photos added later appear without
+  keep the rotation timer running so photos added later appear without
   a restart.
 - A file that fails to decode (corrupt, truncated, unsupported despite
   its extension) is treated as absent for that rotation: catch, don't
@@ -213,8 +217,8 @@ pre-scaled thumbnails instead of JSON:
   looping immediately on the same folder listing.
 - GSettings: `photo-enabled` (bool, default `false` — same reasoning as
   the GitHub widget: needs the user's own content in place first to be
-  useful), `photo-x` / `photo-y` (int, default `-1`). No folder or
-  interval keys.
+  useful), `photo-x` / `photo-y` (int, default `-1`),
+  `photo-rotation-interval` (int, 5-3600, default `15`). No folder key.
 - Default spawn position: `(224, 40)` — right of the clock, clear of
   the GitHub graph's row at `(40, 228)`.
 - Outer card reuses the existing `.gw-card` / `.gw-theme-light` /

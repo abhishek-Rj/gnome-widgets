@@ -50,6 +50,11 @@
       <default>-1</default>
       <summary>Photo booth widget y position (-1 = unset, use default spawn position)</summary>
     </key>
+    <key name="photo-rotation-interval" type="i">
+      <range min="5" max="3600"/>
+      <default>15</default>
+      <summary>Seconds each photo is shown before the photo booth changes it</summary>
+    </key>
     <key name="calendar-enabled" type="b">
       <default>true</default>
       <summary>Whether the calendar widget is shown</summary>

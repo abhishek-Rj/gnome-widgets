@@ -70,8 +70,9 @@ defaults:
 - Corner radius stays the adjustable global GSettings setting; the
   design package's fixed, non-configurable 22px was not adopted.
 - The photo widget's source stays hardcoded to `~/Pictures/gallery/`,
-  random pick only; the design package's "configurable folder +
-  rotation interval" was not adopted.
+  random pick only; the design package's configurable folder was not
+  adopted. Its configurable rotation interval was, later, at the user's
+  request (`photo-rotation-interval`, 5-3600 seconds, default 15).
 - Build order stays Clock → GitHub graph → Photo booth → Calendar; the
   design package's suggested Clock → Calendar → Graph → Photo was not
   adopted.
@@ -171,8 +172,8 @@ scrape of `github.com/users/<username>/contributions`
 refreshed on a timer plus a debounced username-change trigger and a
 manual "Refresh now" button, rendered via `widgets/githubGraph.js`. Not
 yet live-verified end-to-end (requires a session restart). Photo booth
-widget implemented: hardcoded `~/Pictures/gallery/` source, 15-second
-rotation with a 400ms cross-fade, photos decoded once and cached as
+widget implemented: hardcoded `~/Pictures/gallery/` source, rotation
+every 15 seconds by default (adjustable in prefs) with a 400ms cross-fade, photos decoded once and cached as
 small thumbnails under `~/.cache/gnome-widgets/photo-thumbs/`
 (`lib/photoRotation.js`, `ui/photoLibrary.js`, `ui/photoThumbnails.js`,
 `widgets/photoBooth.js`). Not yet live-verified end-to-end (requires a

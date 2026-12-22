@@ -21,7 +21,6 @@ const GITHUB_DEFAULT_X = 40;
 const GITHUB_DEFAULT_Y = 228;
 const PHOTO_DEFAULT_X = 224;
 const PHOTO_DEFAULT_Y = 40;
-const PHOTO_ROTATION_INTERVAL_SECONDS = 15;
 const CALENDAR_DEFAULT_X = 40;
 const CALENDAR_DEFAULT_Y = 412;
 
@@ -158,8 +157,8 @@ export default class GnomeWidgetsExtension extends Extension {
                 const py = this._settings.get_int('photo-y');
                 this._overlay.addWidget(this._photo.actor,
                     px < 0 ? PHOTO_DEFAULT_X : px, py < 0 ? PHOTO_DEFAULT_Y : py);
-                // Render right away rather than waiting up to 15s for the
-                // next tick -- same reasoning as the immediate render below.
+                // Render right away rather than waiting a full interval for
+                // the next tick -- same reasoning as the immediate render below.
                 this._rotatePhoto();
             } else {
                 this._overlay.removeWidget(this._photo.actor);
@@ -210,15 +209,25 @@ export default class GnomeWidgetsExtension extends Extension {
         // doesn't wait up to 30 minutes, or need retyping, for fresh data.
         this._refreshGithub();
 
+        this._photoIntervalChangedId = this._settings.connect('changed::photo-rotation-interval', () => {
+            this._startPhotoRotationTimer();
+        });
+        this._startPhotoRotationTimer();
+
+        // Same reasoning as the GitHub graph above: render immediately
+        // rather than leaving the widget blank for a full interval.
+        this._rotatePhoto();
+    }
+
+    _startPhotoRotationTimer() {
+        if (this._photoRotationTimerId)
+            GLib.source_remove(this._photoRotationTimerId);
+
         this._photoRotationTimerId = GLib.timeout_add_seconds(
-            GLib.PRIORITY_DEFAULT, PHOTO_ROTATION_INTERVAL_SECONDS, () => {
+            GLib.PRIORITY_DEFAULT, this._settings.get_int('photo-rotation-interval'), () => {
                 this._rotatePhoto();
                 return GLib.SOURCE_CONTINUE;
             });
-
-        // Same reasoning as the GitHub graph above: render immediately
-        // rather than leaving the widget blank for up to 15 seconds.
-        this._rotatePhoto();
     }
 
     _rotatePhoto() {
@@ -323,6 +332,8 @@ export default class GnomeWidgetsExtension extends Extension {
         this._githubRefreshNonceChangedId = null;
         this._settings.disconnect(this._photoEnabledChangedId);
         this._photoEnabledChangedId = null;
+        this._settings.disconnect(this._photoIntervalChangedId);
+        this._photoIntervalChangedId = null;
         this._settings.disconnect(this._calendarEnabledChangedId);
         this._calendarEnabledChangedId = null;
 

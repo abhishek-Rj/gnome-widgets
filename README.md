@@ -94,7 +94,9 @@ do it:
 - **Photo booth** — put the photos you want it to rotate through in
   `~/Pictures/gallery/` (create the folder if it doesn't exist yet),
   then turn its switch on. This folder path isn't configurable in the
-  preferences UI yet.
+  preferences UI yet. Photos change every 15 seconds by default; set
+  your own time (5 to 3600 seconds) under the "Photo booth" group in
+  preferences.
 
 ## Uninstall
 

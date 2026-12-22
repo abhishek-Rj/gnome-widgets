@@ -44,6 +44,21 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         refreshRow.add_suffix(refreshButton);
         githubGroup.add(refreshRow);
 
+        const photoGroup = new Adw.PreferencesGroup({ title: 'Photo booth' });
+        page.add(photoGroup);
+
+        const intervalAdjustment = new Gtk.Adjustment({
+            lower: 5,
+            upper: 3600,
+            step_increment: 5,
+        });
+        const intervalRow = new Adw.SpinRow({
+            title: 'Change photo every (seconds)',
+            adjustment: intervalAdjustment,
+        });
+        photoGroup.add(intervalRow);
+        settings.bind('photo-rotation-interval', intervalRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+
         const appearanceGroup = new Adw.PreferencesGroup({ title: 'Appearance' });
         page.add(appearanceGroup);
 
