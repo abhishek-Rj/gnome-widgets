@@ -72,10 +72,9 @@ assert.deepEqual(averageParts([0.8]), { h: 0, m: 48 });
 assert.deepEqual(averageParts([0.9999]), { h: 1, m: 0 });   // never "0h 60m"
 
 // chart
-assert.equal(chartScale([3.5, 5]), 6);
-assert.equal(chartScale([6]), 6);
-assert.equal(chartScale([6.2]), 7);
-assert.equal(chartScale([18.7, 20.9]), 21);
+assert.equal(chartScale([3.5, 5, 4.5, 3.8]), 5);         // the longest day
+assert.equal(chartScale([18.7, 12.4, 20.9, 5]), 20.9);
+assert.equal(barHeight(5, 5), 60);
 assert.equal(barHeight(3.5, 6), 35);
 assert.equal(barHeight(3.8, 6), 38);
 assert.equal(barHeight(0.01, 6), 3);
@@ -137,7 +136,7 @@ All text is `Inter 18pt` Bold, forced in code, with equal-width digits through t
 - [ ] **Step 3: Compare with the reference renders**
 
 Render the real `_repaint` offscreen with GJS at 2x, as was done for the calendar, for `[3.5, 5, 4.5, 3.8]` in both themes, and compare with `screentime-light.png` and `screentime-dark.png`. Also render `[0, 0, 0, 0]`, `[18.7, 12.4, 20.9, 5]`, and a full Saturday week.
-Expected: positions match within 1px, `4h 12m`, nothing clipped or overlapping
+Expected: positions match within 1px except bar and average line heights (the renders use the old 6-hour scale), `4h 12m`, nothing clipped or overlapping
 
 - [ ] **Step 4: Run** `node --check widgets/screenTime.js` and `node --test lib/`, expect both clean
 

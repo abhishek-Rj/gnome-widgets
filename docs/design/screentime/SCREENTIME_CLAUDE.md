@@ -13,7 +13,7 @@ Build one GNOME desktop widget: the average screen time per day for the current 
 2. Theme follows the system. Light system theme gives a light translucent surface with dark text, dark system theme gives a dark translucent surface with light text. The blur is always on. Never add a solid fallback background.
 3. Corners must be clean at every radius the user can choose: no sharp square remnants, no faint dark outline. Use an inset shadow for the edge ring, not a border. Mask the blur and clip all children to the same rounded shape.
 4. Font is Inter weight 700 with tabular figures. Fallbacks Adwaita Sans, then Cantarell.
-5. Bars use radius 4, 12px wide, 60px chart height, scale 6 hours (rescale to the next whole hour if a day goes over).
+5. Bars use radius 4, 12px wide, 60px chart height, scaled so the longest day of the week fills the chart.
 6. Use only the colours in `tokens.css`. Blue is for today and past bars only.
 7. Never show raw errors on the widget. Keep the last good values if the data source fails.
 

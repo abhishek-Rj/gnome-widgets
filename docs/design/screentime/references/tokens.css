@@ -15,7 +15,7 @@
   --st-bar-w: 12px;
   --st-bar-radius: 4px;
   --st-stub-h: 4px;
-  --st-scale-hours: 6;
+  /* bar scale: the longest day of the week, not a fixed number of hours */
   --st-today-circle: 16px;
 
   /* light theme */

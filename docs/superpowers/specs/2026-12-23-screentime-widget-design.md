@@ -63,6 +63,8 @@ GNOME only records while Screen Time is on in Settings > Wellbeing
 
 ## Differences from the visual spec
 
+- The longest day of the week sets the chart scale, at the user's request.
+  The visual spec's fixed 6-hour scale was changed to match.
 - Solid card, no blur (project-wide decision in `CLAUDE.md`).
 - Corner radius comes from the shared setting, not a fixed 22px.
 - Text is the bundled Inter Bold (`Inter 18pt`), forced in code as in the

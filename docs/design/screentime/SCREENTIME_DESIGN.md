@@ -71,7 +71,7 @@ The chart and the weekday row use 7 equal columns across the 136px content width
 ## 7. Bars and the average line
 
 - Bar height = hours / scale x 60, rounded to 0.1px, minimum 3px for any day that has usage greater than zero.
-- Scale is 6 hours. If any day in the week goes past 6 hours, raise the scale to the next whole hour (7, 8, ...) so every bar still fits. The scale applies to all bars and to the average line together.
+- Scale is the longest day of the current week, so that day's bar is always the full 60px. There is no fixed number of hours. (The reference renders were drawn with an earlier fixed 6 hour scale, so their bars are shorter.) The scale applies to all bars and to the average line together.
 - Past days (not today): `--bar-past`.
 - Today: `--blue`, full strength.
 - Days that have not happened yet: no bar. Draw only the 12 x 4px stub in `--g0`, sitting on the baseline.
@@ -115,7 +115,7 @@ Whichever is chosen, hide it behind one function that returns hours per day for 
 2. No sharp corner pixels or dark outline at any radius the user can set, in both themes, at 100, 125 and 150 percent scaling.
 3. Today's circle and bar are blue, past bars are lighter blue, future days show stubs.
 4. The dashed line sits at the average height and stays in front of the bars.
-5. A day over 6 hours rescales the whole chart instead of clipping a bar.
+5. The longest day of the week fills the chart height and every other bar is in proportion to it.
 6. Switching the system theme updates the widget live.
 
 ## 14. Files in `references/`
