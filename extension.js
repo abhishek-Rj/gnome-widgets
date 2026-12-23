@@ -7,6 +7,7 @@ import { ClockWidget } from './widgets/clock.js';
 import { GithubGraphWidget } from './widgets/githubGraph.js';
 import { PhotoBoothWidget } from './widgets/photoBooth.js';
 import { CalendarWidget } from './widgets/calendar.js';
+import { ScreenTimeWidget } from './widgets/screenTime.js';
 import { fetchContributionsHtml, loadCache, saveCache } from './ui/githubFetch.js';
 import {
     parseContributionsHtml, selectWindow, computeLevels, layoutGrid, resolveRenderDays,
@@ -14,6 +15,8 @@ import {
 import { listPhotoFiles } from './ui/photoLibrary.js';
 import { getThumbnail } from './ui/photoThumbnails.js';
 import { pickNextPhoto, excludeFailed } from './lib/photoRotation.js';
+import { readHistory } from './ui/screenTimeHistory.js';
+import { parseTransitions, weekHours } from './lib/screenTime.js';
 
 const GITHUB_DEBOUNCE_MS = 800;
 const GITHUB_REFRESH_INTERVAL_SECONDS = 30 * 60;
@@ -23,6 +26,9 @@ const PHOTO_DEFAULT_X = 224;
 const PHOTO_DEFAULT_Y = 40;
 const CALENDAR_DEFAULT_X = 40;
 const CALENDAR_DEFAULT_Y = 412;
+const SCREENTIME_DEFAULT_X = 224;
+const SCREENTIME_DEFAULT_Y = 412;
+const SCREENTIME_REFRESH_INTERVAL_SECONDS = 60;
 
 export default class GnomeWidgetsExtension extends Extension {
     enable() {
@@ -57,11 +63,19 @@ export default class GnomeWidgetsExtension extends Extension {
             calendarY = CALENDAR_DEFAULT_Y;
         }
 
+        let screenTimeX = this._settings.get_int('screentime-x');
+        let screenTimeY = this._settings.get_int('screentime-y');
+        if (screenTimeX < 0 || screenTimeY < 0) {
+            screenTimeX = SCREENTIME_DEFAULT_X;
+            screenTimeY = SCREENTIME_DEFAULT_Y;
+        }
+
         this._overlay = new OverlayManager();
         this._clock = new ClockWidget(radius, 'light');
         this._github = new GithubGraphWidget(radius, 'light');
         this._photo = new PhotoBoothWidget(radius, 'light');
         this._calendar = new CalendarWidget(radius, 'light');
+        this._screenTime = new ScreenTimeWidget(radius, 'light');
         this._currentPhotoPath = null;
         this._failedPhotoKeys = new Set();
         this._theme = new ThemeWatcher(theme => {
@@ -69,6 +83,7 @@ export default class GnomeWidgetsExtension extends Extension {
             this._github.setTheme(theme);
             this._photo.setTheme(theme);
             this._calendar.setTheme(theme);
+            this._screenTime.setTheme(theme);
         });
 
         this._clockVisible = this._settings.get_boolean('clock-enabled');
@@ -86,6 +101,10 @@ export default class GnomeWidgetsExtension extends Extension {
         this._calendarVisible = this._settings.get_boolean('calendar-enabled');
         if (this._calendarVisible)
             this._overlay.addWidget(this._calendar.actor, calendarX, calendarY);
+
+        this._screenTimeVisible = this._settings.get_boolean('screentime-enabled');
+        if (this._screenTimeVisible)
+            this._overlay.addWidget(this._screenTime.actor, screenTimeX, screenTimeY);
 
         this._positionChangedId = this._clock.connect('position-changed', (_clock, px, py) => {
             this._settings.set_int('clock-x', px);
@@ -107,12 +126,18 @@ export default class GnomeWidgetsExtension extends Extension {
             this._settings.set_int('calendar-y', py);
         });
 
+        this._screenTimePositionChangedId = this._screenTime.connect('position-changed', (_screenTime, px, py) => {
+            this._settings.set_int('screentime-x', px);
+            this._settings.set_int('screentime-y', py);
+        });
+
         this._radiusChangedId = this._settings.connect('changed::corner-radius', () => {
             const newRadius = this._settings.get_int('corner-radius');
             this._clock.setCornerRadius(newRadius);
             this._github.setCornerRadius(newRadius);
             this._photo.setCornerRadius(newRadius);
             this._calendar.setCornerRadius(newRadius);
+            this._screenTime.setCornerRadius(newRadius);
         });
 
         this._enabledChangedId = this._settings.connect('changed::clock-enabled', () => {
@@ -181,6 +206,23 @@ export default class GnomeWidgetsExtension extends Extension {
             }
         });
 
+        this._screenTimeEnabledChangedId = this._settings.connect('changed::screentime-enabled', () => {
+            const enabled = this._settings.get_boolean('screentime-enabled');
+            if (enabled === this._screenTimeVisible)
+                return;
+
+            this._screenTimeVisible = enabled;
+            if (enabled) {
+                const px = this._settings.get_int('screentime-x');
+                const py = this._settings.get_int('screentime-y');
+                this._overlay.addWidget(this._screenTime.actor,
+                    px < 0 ? SCREENTIME_DEFAULT_X : px, py < 0 ? SCREENTIME_DEFAULT_Y : py);
+                this._refreshScreenTime();
+            } else {
+                this._overlay.removeWidget(this._screenTime.actor);
+            }
+        });
+
         this._githubDebounceId = null;
         this._githubUsernameChangedId = this._settings.connect('changed::github-username', () => {
             if (this._githubDebounceId)
@@ -217,6 +259,35 @@ export default class GnomeWidgetsExtension extends Extension {
         // Same reasoning as the GitHub graph above: render immediately
         // rather than leaving the widget blank for a full interval.
         this._rotatePhoto();
+
+        this._screenTimeTimerId = GLib.timeout_add_seconds(
+            GLib.PRIORITY_DEFAULT, SCREENTIME_REFRESH_INTERVAL_SECONDS, () => {
+                this._refreshScreenTime();
+                return GLib.SOURCE_CONTINUE;
+            });
+        this._refreshScreenTime();
+    }
+
+    async _refreshScreenTime() {
+        if (!this._screenTimeVisible)
+            return;
+
+        this._screenTimeCancellable?.cancel();
+        const cancellable = new Gio.Cancellable();
+        this._screenTimeCancellable = cancellable;
+
+        try {
+            const text = await readHistory(cancellable);
+            // The extension may have been disabled, or a newer read started,
+            // while this one was finishing.
+            if (cancellable.is_cancelled())
+                return;
+            this._screenTime.setHours(weekHours(parseTransitions(text), new Date()));
+        } catch (e) {
+            // Keep showing the last good values.
+            if (!cancellable.is_cancelled())
+                logError(e, 'gnome-widgets: reading screen time failed');
+        }
     }
 
     _startPhotoRotationTimer() {
@@ -336,6 +407,8 @@ export default class GnomeWidgetsExtension extends Extension {
         this._photoIntervalChangedId = null;
         this._settings.disconnect(this._calendarEnabledChangedId);
         this._calendarEnabledChangedId = null;
+        this._settings.disconnect(this._screenTimeEnabledChangedId);
+        this._screenTimeEnabledChangedId = null;
 
         this._clock.disconnect(this._positionChangedId);
         this._positionChangedId = null;
@@ -345,6 +418,8 @@ export default class GnomeWidgetsExtension extends Extension {
         this._photoPositionChangedId = null;
         this._calendar.disconnect(this._calendarPositionChangedId);
         this._calendarPositionChangedId = null;
+        this._screenTime.disconnect(this._screenTimePositionChangedId);
+        this._screenTimePositionChangedId = null;
 
         if (this._githubDebounceId) {
             GLib.source_remove(this._githubDebounceId);
@@ -354,17 +429,23 @@ export default class GnomeWidgetsExtension extends Extension {
         this._githubRefreshTimerId = null;
         GLib.source_remove(this._photoRotationTimerId);
         this._photoRotationTimerId = null;
+        GLib.source_remove(this._screenTimeTimerId);
+        this._screenTimeTimerId = null;
 
         if (this._githubCancellable) {
             this._githubCancellable.cancel();
             this._githubCancellable = null;
         }
 
+        this._screenTimeCancellable?.cancel();
+        this._screenTimeCancellable = null;
+
         this._theme.destroy();
         this._clock.destroy();
         this._github.destroy();
         this._photo.destroy();
         this._calendar.destroy();
+        this._screenTime.destroy();
         this._overlay.destroy();
 
         this._theme = null;
@@ -372,12 +453,14 @@ export default class GnomeWidgetsExtension extends Extension {
         this._github = null;
         this._photo = null;
         this._calendar = null;
+        this._screenTime = null;
         this._overlay = null;
         this._settings = null;
         this._clockVisible = null;
         this._githubVisible = null;
         this._photoVisible = null;
         this._calendarVisible = null;
+        this._screenTimeVisible = null;
         this._currentPhotoPath = null;
         this._failedPhotoKeys = null;
     }

@@ -44,7 +44,7 @@
   - `chartScale(hours: number[]) -> number`
   - `barHeight(hours: number, scale: number) -> number`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```js
 const at = (day, h, m = 0) => new Date(2026, 11, day, h, m).getTime() / 1000; // 20 Dec 2026 is a Sunday
@@ -89,21 +89,21 @@ assert.deepEqual(parseTransitions('[]'), []);
 
 Group these into named `test(...)` blocks as in `lib/calendarGrid.test.js`.
 
-- [ ] **Step 2: Run them and see them fail**
+- [x] **Step 2: Run them and see them fail**
 
 Run: `node --test lib/screenTime.test.js`
 Expected: FAIL, module not found
 
-- [ ] **Step 3: Implement the six functions**
+- [x] **Step 3: Implement the six functions**
 
 Day boundaries come from `new Date(year, month, date + n)`, never from adding 86400 seconds. `barHeight` rounds to 0.1 with a 3px minimum above zero.
 
-- [ ] **Step 4: Run them in three time zones, then the full suite**
+- [x] **Step 4: Run them in three time zones, then the full suite**
 
 Run: `for z in Asia/Kolkata America/New_York UTC; do TZ=$z node --test lib/screenTime.test.js; done; node --test lib/`
 Expected: PASS every time, and the 69 existing tests still pass
 
-- [ ] **Step 5: Commit** as `add: screen time calculations`
+- [x] **Step 5: Commit** as `add: screen time calculations`
 
 ---
 
@@ -116,31 +116,31 @@ Expected: PASS every time, and the 69 existing tests still pass
 - Consumes: Task 1's `averageParts`, `averageHours`, `chartScale`, `barHeight`; `isWeekendColumn` from `lib/calendarGrid.js`
 - Produces: `ScreenTimeWidget(cornerRadius, theme)` with `actor`, `setHours(hours: number[])`, `setCornerRadius(px)`, `setTheme(theme)`, `destroy()`, and the `position-changed` signal
 
-- [ ] **Step 1: Build the widget from the `widgets/calendar.js` pattern**
+- [x] **Step 1: Build the widget from the `widgets/calendar.js` pattern**
 
 Same card, drawing area, drag and collision code. No timer of its own. Starts with zeros for Sunday to today. Today's column is `hours.length - 1`.
 
-- [ ] **Step 2: Draw it** (y measured from the card top)
+- [x] **Step 2: Draw it** (y measured from the card top)
 
 | Element | Values |
 |---|---|
 | Label `DAILY AVERAGE` | y 16-30, 10px, letter spacing 0.8px, `--ink-2` |
-| Value | y 32-66, digits 30px `--ink`, `h`/`m` 16px `--ink-2` on the same baseline, 1px before and 5px after each unit |
-| Chart | y 70-130, bars 12px wide, radius 4 (no more than half the bar height), past `--bar-past`, today `--blue` |
+| Value | y 32-66, digits 30px `--ink`, `h`/`m` 16px `--ink-2` on the same baseline, 5px after each unit |
+| Chart | y 74-134 (as in the renders), bars 12px wide, radius 4 (no more than half the bar height), past `--bar-past`, today `--blue` |
 | Stub | 12x4, radius 2, `--g0`, on the baseline, for future days and days with no use |
 | Average line | 1px dashed, full 136px, `--ink-2` at 75%, over the bars; not drawn when the average is 0 |
-| Weekdays | y 132-148, 10px, weekend `--ink-2`, others `--ink`; today in a 16px `--blue` circle with `--on-blue` text |
+| Weekdays | y 136-152 (as in the renders), 10px, weekend `--ink-2`, others `--ink`; today in a 16px `--blue` circle with `--on-blue` text |
 
 All text is `Inter 18pt` Bold, forced in code, with equal-width digits through the Pango attribute `font-features "tnum=1"` (tested here: `11` and `00` both measure 38px at 30px size).
 
-- [ ] **Step 3: Compare with the reference renders**
+- [x] **Step 3: Compare with the reference renders**
 
 Render the real `_repaint` offscreen with GJS at 2x, as was done for the calendar, for `[3.5, 5, 4.5, 3.8]` in both themes, and compare with `screentime-light.png` and `screentime-dark.png`. Also render `[0, 0, 0, 0]`, `[18.7, 12.4, 20.9, 5]`, and a full Saturday week.
 Expected: positions match within 1px except bar and average line heights (the renders use the old 6-hour scale), `4h 12m`, nothing clipped or overlapping
 
-- [ ] **Step 4: Run** `node --check widgets/screenTime.js` and `node --test lib/`, expect both clean
+- [x] **Step 4: Run** `node --check widgets/screenTime.js` and `node --test lib/`, expect both clean
 
-- [ ] **Step 5: Commit** as `feat: add screen time widget rendering`
+- [x] **Step 5: Commit** as `feat: add screen time widget rendering`
 
 ---
 
@@ -154,33 +154,33 @@ Expected: positions match within 1px except bar and average line heights (the re
 - Consumes: Tasks 1 and 2
 - Produces: `async readHistory(cancellable) -> string`, which returns `'[]'` when the file does not exist and throws on any other failure
 
-- [ ] **Step 1: Add the settings and the switch**
+- [x] **Step 1: Add the settings and the switch**
 
 Keys `screentime-enabled` (`b`, false), `screentime-x` and `screentime-y` (`i`, -1); a `Screen time` `Adw.SwitchRow` after Calendar.
 
 Run: `glib-compile-schemas --strict --dry-run schemas/ && glib-compile-schemas schemas/`
 Expected: no output
 
-- [ ] **Step 2: Write `readHistory`** using `load_contents_async`, so it never blocks the desktop
+- [x] **Step 2: Write `readHistory`** using `load_contents_async`, so it never blocks the desktop
 
-- [ ] **Step 3: Wire `extension.js`** the same way as the calendar (construct, theme, radius, position, visibility, teardown), default position `(224, 412)`, plus:
+- [x] **Step 3: Wire `extension.js`** the same way as the calendar (construct, theme, radius, position, visibility, teardown), default position `(224, 412)`, plus:
 
 - `async _refreshScreenTime()`: return if hidden; cancel any read in progress; read, parse, `setHours(weekHours(transitions, new Date()))`. On failure, log and keep the current values; ignore cancellation. Check the widget still exists after the read.
 - Call it on enable, when the widget is switched on, and every 60 seconds.
 - `disable()` removes the timer and cancels the read.
 
-- [ ] **Step 4: Check against the real data**
+- [x] **Step 4: Check against the real data**
 
 Run `readHistory`, `parseTransitions` and `weekHours` together in a GJS script on the user's real file.
 Expected: Sunday 18.7, Monday 12.4, Tuesday 20.9 for the week of 20 December 2026, matching the separate Python calculation
 
-- [ ] **Step 5: Update the docs**
+- [x] **Step 5: Update the docs**
 
 README: move Screen time from planned to built; add setup notes (Settings > Wellbeing > Screen Time must be on; Caffeine raises the numbers). CLAUDE.md: status and widget list.
 
-- [ ] **Step 6: Run** `node --check` on every changed JS file and `node --test lib/`, expect clean
+- [x] **Step 6: Run** `node --check` on every changed JS file and `node --test lib/`, expect clean
 
-- [ ] **Step 7: Commit** as `feat: add screen time widget`
+- [x] **Step 7: Commit** as `feat: add screen time widget`
 
 ---
 

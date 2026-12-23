@@ -2,7 +2,8 @@
 
 GNOME Shell extension(s) that bring macOS-style ("Macintosh"/Notification
 Center era) floating widgets to the GNOME desktop: a clock, a GitHub
-contribution graph, a photo booth, and a calendar — solid-color cards,
+contribution graph, a photo booth, a calendar, and screen time —
+solid-color cards,
 inspired by macOS widget design.
 
 ## Environment
@@ -27,10 +28,10 @@ inspired by macOS widget design.
 3. Photo booth
 4. Calendar
 
-Next, designed but not built:
+After v1:
 
-5. Screen time: `docs/design/screentime/SCREENTIME_DESIGN.md`
-6. GIF: `docs/design/gif/GIFWIDGET_DESIGN.md`
+5. Screen time (built): `docs/design/screentime/SCREENTIME_DESIGN.md`
+6. GIF (designed, not built): `docs/design/gif/GIFWIDGET_DESIGN.md`
 
 Read the matching spec and its `*_CLAUDE.md` before working on either.
 Both specs ask for an always-on blur with no solid fallback; the
@@ -38,7 +39,7 @@ project-wide solid-card decision below wins over that.
 
 Decided with the user for the GIF widget, overriding its spec: the GIF is
 a local file chosen in preferences, never downloaded. Frames are resized
-once and kept in memory, not saved to disk. Build it after screen time.
+once and kept in memory, not saved to disk.
 
 ## Architecture (decided)
 
@@ -145,7 +146,7 @@ prefs.js               preferences window (checkbox list, corner-radius slider)
 schemas/               GSettings schema (source XML, compiled output is gitignored)
 lib/                   pure, framework-free logic + its unit tests
 ui/                    GNOME Shell glue: overlay layer, theme watcher, DING interop
-widgets/               clock, githubGraph, photoBooth, calendar
+widgets/               clock, githubGraph, photoBooth, calendar, screenTime
 scripts/install.sh     schema compile + symlink + font installer
 scripts/uninstall.sh   reverses install.sh
 docs/                  design docs, specs, and implementation plans
@@ -196,3 +197,11 @@ like the clock widget, no network or disk state of its own
 (`lib/calendarGrid.js`, `widgets/calendar.js`). Not yet live-verified
 end-to-end (requires a session restart). All four v1 widgets are now
 implemented.
+
+Screen time widget implemented: daily average and a bar per day for the
+current week, read once a minute from GNOME Shell's own private record,
+`~/.local/share/gnome-shell/session-active-history.json`
+(`lib/screenTime.js`, `ui/screenTimeHistory.js`, `widgets/screenTime.js`).
+Never write to that file, and recheck its format before supporting a new
+GNOME version. The longest day of the week sets the chart scale. Not yet
+live-verified (requires a session restart).

@@ -29,6 +29,10 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         widgetsGroup.add(calendarRow);
         settings.bind('calendar-enabled', calendarRow, 'active', Gio.SettingsBindFlags.DEFAULT);
 
+        const screenTimeRow = new Adw.SwitchRow({ title: 'Screen time' });
+        widgetsGroup.add(screenTimeRow);
+        settings.bind('screentime-enabled', screenTimeRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
         const githubGroup = new Adw.PreferencesGroup({ title: 'GitHub' });
         page.add(githubGroup);
 

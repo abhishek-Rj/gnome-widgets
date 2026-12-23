@@ -1,13 +1,13 @@
 # gnome-widgets
 
 macOS-style floating desktop widgets for GNOME Shell: a clock, a GitHub
-contribution graph, a photo booth, and a calendar — solid-color cards
+contribution graph, a photo booth, a calendar, and your screen time — solid-color cards
 that live directly on the desktop, always visible, at the same layer
 as desktop icons.
 
 > **Status:** early development. Foundation, Clock, GitHub contribution
-> graph, Photo booth, and Calendar widgets implemented. Screen time and
-> GIF widgets are designed but not built yet.
+> graph, Photo booth, Calendar, and Screen time widgets implemented. A GIF
+> widget is designed but not built yet.
 
 ## How it works
 
@@ -34,7 +34,7 @@ implementation plans this was built from.
 
 ## Design
 
-The finalized visual spec for the four built widgets lives in
+The finalized visual spec for the first four widgets lives in
 [`docs/design/DESIGN.md`](docs/design/DESIGN.md) — exact geometry, color
 tokens (light + dark), typography, and per-widget rules. Reference
 renders (2x, on a stand-in wallpaper so the blur has something to show):
@@ -47,18 +47,17 @@ renders (2x, on a stand-in wallpaper so the blur has something to show):
 | Clock | ![Clock light](docs/design/references/png/clock-light.png) | ![Clock dark](docs/design/references/png/clock-dark.png) |
 | GitHub graph | ![Graph light](docs/design/references/png/graph-light.png) | ![Graph dark](docs/design/references/png/graph-dark.png) |
 | Photo | ![Photo light](docs/design/references/png/photo-light.png) | ![Photo dark](docs/design/references/png/photo-dark.png) |
+| Screen time ([spec](docs/design/screentime/SCREENTIME_DESIGN.md)) | ![Screen time light](docs/design/screentime/references/png/screentime-light.png) | ![Screen time dark](docs/design/screentime/references/png/screentime-dark.png) |
 
 `docs/design/references/` also has the raw design tokens
 (`tokens.css`/`tokens.json`), exact clock tick-mark coordinates
 (`clock-ticks.json`), and the design file as authored
 (`source/*.dc.html`).
 
-### Planned widgets
+### Planned widget
 
-Designed, not built yet. Each has its own spec:
+Designed, not built yet:
 
-- **Screen time** ([spec](docs/design/screentime/SCREENTIME_DESIGN.md)):
-  average screen time per day this week, with a bar for each day.
 - **GIF** ([spec](docs/design/gif/GIFWIDGET_DESIGN.md)): plays a GIF
   file from your computer; you choose the file in preferences. (The spec
   describes web links; that part was dropped.) One widget, shown either square
@@ -66,7 +65,6 @@ Designed, not built yet. Each has its own spec:
 
 | Widget | Light | Dark |
 |---|---|---|
-| Screen time | ![Screen time light](docs/design/screentime/references/png/screentime-light.png) | ![Screen time dark](docs/design/screentime/references/png/screentime-dark.png) |
 | GIF, square | ![GIF square light](docs/design/gif/references/png/gif-square-light.png) | ![GIF square dark](docs/design/gif/references/png/gif-square-dark.png) |
 | GIF, wide | ![GIF wide light](docs/design/gif/references/png/gif-wide-light.png) | ![GIF wide dark](docs/design/gif/references/png/gif-wide-dark.png) |
 
@@ -103,9 +101,8 @@ to an existing extension's code, after a full session restart
 
 Open preferences (`gnome-extensions prefs gnome-widgets@abhishekraj.xyz`,
 or find "GNOME Widgets" in the Extensions app) to turn widgets on/off.
-Clock and Calendar need nothing else and are on by default. The other
-two need a one-time setup step each, and are off by default until you
-do it:
+Clock and Calendar need nothing else and are on by default. The others
+are off by default; here is what each one needs:
 
 - **GitHub contribution graph** — type your GitHub username into the
   "Username" field under the "GitHub" group in preferences, then turn
@@ -118,6 +115,11 @@ do it:
   preferences UI yet. Photos change every 15 seconds by default; set
   your own time (5 to 3600 seconds) under the "Photo booth" group in
   preferences.
+- **Screen time** — turn its switch on. It shows this week's daily
+  average and a bar per day, from the record GNOME already keeps on your
+  computer, so Screen Time must be on in Settings > Wellbeing. GNOME
+  counts all time you are not idle, so anything that blocks idle (such as
+  the Caffeine extension) raises the numbers.
 
 ## Uninstall
 

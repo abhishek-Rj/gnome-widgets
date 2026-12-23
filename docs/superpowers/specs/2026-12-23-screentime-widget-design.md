@@ -67,6 +67,8 @@ GNOME only records while Screen Time is on in Settings > Wellbeing
   The visual spec's fixed 6-hour scale was changed to match.
 - Solid card, no blur (project-wide decision in `CLAUDE.md`).
 - Corner radius comes from the shared setting, not a fixed 22px.
+- The chart and weekday row sit 4px lower than the visual spec's table says,
+  because its own reference renders do.
 - Text is the bundled Inter Bold (`Inter 18pt`), forced in code as in the
   calendar.
 - The week can roll over up to one minute after midnight, because the widget
