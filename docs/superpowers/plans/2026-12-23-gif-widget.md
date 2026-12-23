@@ -42,7 +42,7 @@
 - `normalizePath(text, home) -> string`
 - `statusText(state) -> {title, wide, square}` for `empty`, `loading`, `missing`, `notGif`, `tooLarge`
 
-- [ ] **Step 1: Failing tests**, with GIF bytes built by hand in the test file:
+- [x] **Step 1: Failing tests**, with GIF bytes built by hand in the test file:
   - 1 and 3 frame files, `GIF87a` and `GIF89a`, with local colour tables and extensions
   - empty, PNG, header only, and every possible cut-off point of the 3-frame file: returns null or a smaller count, never throws
   - `isTooLarge`: 1280x720 with 60 frames is false, with 100 frames true; 50x50 with 3000 frames true
@@ -50,10 +50,10 @@
   - `fitRect(480, 360, 156, 156, 'cover')` is `{x: -26, y: 0, width: 208, height: 156}`; `'contain'` is `{x: 0, y: 19, width: 156, height: 117}`
   - `roundCorners`: corner alpha 0, centre and edge midpoints unchanged, all four corners mirror each other, radius 0 changes nothing, transparent pixels stay transparent
   - `normalizePath`: spaces and line breaks trimmed, `~/a.gif`, `file:///tmp/a%20b.gif`, empty
-- [ ] **Step 2:** `node --test lib/gif.test.js` fails (module missing)
-- [ ] **Step 3:** Implement
-- [ ] **Step 4:** `npm test` passes in full
-- [ ] **Step 5:** Commit
+- [x] **Step 2:** `node --test lib/gif.test.js` fails (module missing)
+- [x] **Step 3:** Implement
+- [x] **Step 4:** `npm test` passes in full
+- [x] **Step 5:** Commit
 
 ### Task 2: Loading and frames
 
@@ -63,10 +63,10 @@
 - `async loadGif(path, {slotWidth, slotHeight, scale, fit, radius}, cancellable) -> GifFrames`; throws `GifError` with `kind` `missing`, `notGif` or `tooLarge`; passes a cancelled error through
 - `GifFrames`: `count`, `frame(i) -> {bytes: GLib.Bytes, width, height, stride, delay}`; frames are made in order on first use and kept; the decoder is released after the last
 
-- [ ] **Step 1:** gjs check script in the scratchpad: 480x360, 1280x720, transparent, single-frame, cut-off, PNG renamed to .gif, missing file, folder. Fails (module missing)
-- [ ] **Step 2:** Implement: size check, one async read, `gifInfo`, `isTooLarge`, then `PixbufAnimation.new_from_stream_async` on the same bytes
-- [ ] **Step 3:** Script gives the expected frames or `kind` for each file
-- [ ] **Step 4:** Commit
+- [x] **Step 1:** gjs check script in the scratchpad: 480x360, 1280x720, transparent, single-frame, cut-off, PNG renamed to .gif, missing file, folder. Fails (module missing)
+- [x] **Step 2:** Implement: size check, one async read, `gifInfo`, `isTooLarge`, then `PixbufAnimation.new_from_stream_async` on the same bytes
+- [x] **Step 3:** Script gives the expected frames or `kind` for each file
+- [x] **Step 4:** Commit
 
 ### Task 3: Widget, settings and wiring
 
@@ -74,26 +74,38 @@
 
 **Produces:** `GifWidget(cornerRadius, theme, shape)` with `showStatus(state)`, `play(frames, {animate, fit})`, `stop()`, `setShape`, `setCornerRadius`, `setTheme`, `destroy`, and `position-changed`
 
-- [ ] **Step 1:** Schema keys as in the spec (`<choices>` for shape and fit); strict dry run, then compile
-- [ ] **Step 2:** Widget: card, 6px frame, slot, status drawing with exact sizes from the visual spec, one-shot frame timer, drag code as in the other widgets
-- [ ] **Step 3:** `extension.js`: load on enable and on change, cancel the previous load, 300 ms radius delay, `enable-animations` watcher, nothing loaded while the switch is off, full cleanup in `disable()`
-- [ ] **Step 4:** Preferences: switch, location box with Browse (`Gtk.FileDialog`, GIF filter), Shape, Fit, Reload
-- [ ] **Step 5:** `node --check` on changed files, `npm test`
-- [ ] **Step 6:** Commit
+- [x] **Step 1:** Schema keys as in the spec (`<choices>` for shape and fit); strict dry run, then compile
+- [x] **Step 2:** Widget: card, 6px frame, slot, status drawing with exact sizes from the visual spec, one-shot frame timer, drag code as in the other widgets
+- [x] **Step 3:** `extension.js`: load on enable and on change, cancel the previous load, 300 ms radius delay, `enable-animations` watcher, nothing loaded while the switch is off, full cleanup in `disable()`
+- [x] **Step 4:** Preferences: switch, location box with Browse (`Gtk.FileDialog`, GIF filter), Shape, Fit, Reload
+- [x] **Step 5:** `node --check` on changed files, `npm test`
+- [x] **Step 6:** Commit
 
 ### Task 4: Check in a real GNOME Shell
 
 Run the extension in a separate headless GNOME Shell (own home, session bus and runtime folders), with screenshots.
 
-- [ ] **Step 1:** Every state, both shapes, both themes, compared with `docs/design/gif/references/png/`
-- [ ] **Step 2:** Playing: cover and contain, radius 0, 22 and 40, a transparent GIF; two screenshots at different times differ
-- [ ] **Step 3:** Change file, shape and radius while loading; disable while loading; turn animations off. No errors in the log
-- [ ] **Step 4:** Shell memory is stable after 20 reloads
-- [ ] **Step 5:** Fix what this finds, test first where it is logic
+- [x] **Step 1:** Every state, both shapes, both themes, compared with `docs/design/gif/references/png/`
+- [x] **Step 2:** Playing: cover and contain, radius 0, 22 and 40, a transparent GIF; two screenshots at different times differ
+- [x] **Step 3:** Change file, shape and radius while loading; disable while loading; turn animations off. No errors in the log
+- [x] **Step 4:** Shell memory is stable after 20 reloads
+- [x] **Step 5:** Fix what this finds, test first where it is logic
 
 ### Task 5: Documents and review
 
-- [ ] **Step 1:** README, CLAUDE.md, and a note in both `docs/design/gif/` files that this design replaces their web link parts
-- [ ] **Step 2:** One independent review of the whole change; fix confirmed problems
-- [ ] **Step 3:** Tick this plan, commit, ask before pushing
+- [x] **Step 1:** README, CLAUDE.md, and a note in both `docs/design/gif/` files that this design replaces their web link parts
+- [x] **Step 2:** One independent review of the whole change; fix confirmed problems
+- [x] **Step 3:** Tick this plan, commit, ask before pushing
 - [ ] **Step 4:** The user checks it on the real desktop
+
+## Changes made while building
+
+- `gifInfo` also returns `delays` and `end`. GdkPixbuf versions report short
+  delays differently, and only the checked part of the file is decoded.
+- `hasGifSignature` was added so a damaged GIF says "Could not load GIF"
+  rather than "Not a GIF".
+- With animations off, `loadGif` takes `animate: false` and makes one frame,
+  so `play(frames, fit)` needs no such option and the decoder is freed.
+- The review found two bugs with other GdkPixbuf versions (a missing last
+  frame on 2.44.0 to 2.44.4; reading past the checked part on 2.42). Both
+  are fixed and checked on 2.42.12, 2.44.4 and 2.44.8.

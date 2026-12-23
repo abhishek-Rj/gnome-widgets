@@ -2,9 +2,8 @@
 
 GNOME Shell extension(s) that bring macOS-style ("Macintosh"/Notification
 Center era) floating widgets to the GNOME desktop: a clock, a GitHub
-contribution graph, a photo booth, a calendar, and screen time —
-solid-color cards,
-inspired by macOS widget design.
+contribution graph, a photo booth, a calendar, screen time, and a GIF
+player — solid-color cards inspired by macOS widget design.
 
 ## Environment
 
@@ -35,9 +34,9 @@ inspired by macOS widget design.
 After v1:
 
 5. Screen time (built): `docs/design/screentime/SCREENTIME_DESIGN.md`
-6. GIF (designed, not built): `docs/design/gif/GIFWIDGET_DESIGN.md`
+6. GIF (built): `docs/design/gif/GIFWIDGET_DESIGN.md`
 
-Read the matching spec and its `*_CLAUDE.md` before working on either.
+Read the matching spec and its `*_CLAUDE.md` before changing either.
 Both specs ask for an always-on blur with no solid fallback; the
 project-wide solid-card decision below wins over that.
 
@@ -152,7 +151,7 @@ prefs.js               preferences window (checkbox list, corner-radius slider)
 schemas/               GSettings schema (source XML, compiled output is gitignored)
 lib/                   pure, framework-free logic + its unit tests
 ui/                    GNOME Shell glue: overlay layer, theme watcher, DING interop
-widgets/               clock, githubGraph, photoBooth, calendar, screenTime
+widgets/               clock, githubGraph, photoBooth, calendar, screenTime, gif
 scripts/install.sh     schema compile + symlink + font installer
 scripts/uninstall.sh   reverses install.sh
 docs/                  design docs, specs, and implementation plans
@@ -212,6 +211,15 @@ Never write to that file. Its format is the same in 48 to 51; recheck it
 before supporting a new GNOME version. The longest day of the week sets the chart scale. Rendered
 correctly in a headless GNOME Shell 51.2; not yet confirmed on the user's
 desktop.
+
+GIF widget implemented: one local file, square or wide (`lib/gif.js`,
+`ui/gifFrames.js`, `widgets/gif.js`; settings and loading in
+`extension.js`). `gifInfo()` reads size, frame count and delays from the
+file itself, before decoding: it refuses files that need too much memory,
+and GdkPixbuf versions report different delays. St does not clip a child
+to a rounded shape, so the corners are cut into each frame's alpha. Never
+log the file's location. Rendered correctly in a headless GNOME Shell
+51.2 at 100 to 200% scaling; not yet confirmed on the user's desktop.
 
 To check UI without a logout, run a throwaway Shell with its own `HOME`,
 `XDG_*` folders and `GSETTINGS_BACKEND=keyfile`, never the user's:

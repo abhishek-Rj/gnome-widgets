@@ -1,5 +1,12 @@
 # GIF widget, project context
 
+> **What was built differs.** The GIF is a file on the user's computer,
+> never a web link, and cards are solid, not blurred. So everything here
+> about addresses, downloading, caching, retrying and blur does not apply.
+> `docs/superpowers/specs/2026-12-23-gif-widget-design.md` replaces those
+> parts, including the settings and the exact words. Sizes, colours and
+> layout below still apply.
+
 Build one GNOME desktop widget that plays a GIF. The user pastes the web address of a GIF in the widget settings, and the widget downloads it and plays it in a loop. The full visual and behaviour specification is `GIFWIDGET_DESIGN.md`. Read it before writing code. Exact numbers are in `references/tokens.css`. The target renders are in `references/png/`.
 
 ## Environment

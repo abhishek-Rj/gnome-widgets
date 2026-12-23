@@ -1,13 +1,12 @@
 # gnome-widgets
 
 macOS-style floating desktop widgets for GNOME Shell: a clock, a GitHub
-contribution graph, a photo booth, a calendar, and your screen time — solid-color cards
-that live directly on the desktop, always visible, at the same layer
-as desktop icons.
+contribution graph, a photo booth, a calendar, your screen time, and a
+GIF player — solid-color cards that live directly on the desktop, always
+visible, at the same layer as desktop icons.
 
 > **Status:** early development. Foundation, Clock, GitHub contribution
-> graph, Photo booth, Calendar, and Screen time widgets implemented. A GIF
-> widget is designed but not built yet.
+> graph, Photo booth, Calendar, Screen time, and GIF widgets implemented.
 
 ## How it works
 
@@ -49,19 +48,7 @@ on a stand-in wallpaper):
 | GitHub graph ([spec](docs/design/github/GITHUB_DESIGN.md)) | ![Graph light](docs/design/github/references/png/graph-light.png) | ![Graph dark](docs/design/github/references/png/graph-dark.png) |
 | Photo ([spec](docs/design/photo/PHOTO_DESIGN.md)) | ![Photo light](docs/design/photo/references/png/photo-light.png) | ![Photo dark](docs/design/photo/references/png/photo-dark.png) |
 | Screen time ([spec](docs/design/screentime/SCREENTIME_DESIGN.md)) | ![Screen time light](docs/design/screentime/references/png/screentime-light.png) | ![Screen time dark](docs/design/screentime/references/png/screentime-dark.png) |
-
-### Planned widget
-
-Designed, not built yet:
-
-- **GIF** ([spec](docs/design/gif/GIFWIDGET_DESIGN.md)): plays a GIF
-  file from your computer; you choose the file in preferences. (The spec
-  describes web links; that part was dropped.) One widget, shown either square
-  or wide (the GitHub graph's size).
-
-| Widget | Light | Dark |
-|---|---|---|
-| GIF, square | ![GIF square light](docs/design/gif/references/png/gif-square-light.png) | ![GIF square dark](docs/design/gif/references/png/gif-square-dark.png) |
+| GIF, square ([spec](docs/design/gif/GIFWIDGET_DESIGN.md)) | ![GIF square light](docs/design/gif/references/png/gif-square-light.png) | ![GIF square dark](docs/design/gif/references/png/gif-square-dark.png) |
 | GIF, wide | ![GIF wide light](docs/design/gif/references/png/gif-wide-light.png) | ![GIF wide dark](docs/design/gif/references/png/gif-wide-dark.png) |
 
 The renders show a blurred surface; the built widgets use the project's
@@ -122,6 +109,13 @@ are off by default; here is what each one needs:
   computer, so Screen Time must be on in Settings > Wellbeing. GNOME
   counts all time you are not idle, so anything that blocks idle (such as
   the Caffeine extension) raises the numbers.
+- **GIF** — press "Browse" under the "GIF" group in preferences and pick
+  a `.gif` file on your computer, then turn its switch on. You can also
+  type the location and press Enter. Choose a square or wide shape, and
+  whether the GIF fills the widget or is shown whole. Very large or very
+  long GIFs are refused (over 15 MB, or about 80 frames at 1280x720)
+  because their frames are kept in memory. With GNOME's animations turned
+  off, only the first frame shows.
 
 ## Uninstall
 

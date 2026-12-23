@@ -1,5 +1,12 @@
 # GIF widget, design specification
 
+> **What was built differs.** The GIF is a file on the user's computer,
+> never a web link, and cards are solid, not blurred. So everything here
+> about addresses, downloading, caching, retrying and blur does not apply.
+> `docs/superpowers/specs/2026-12-23-gif-widget-design.md` replaces those
+> parts, including the settings and the exact words. Sizes, colours and
+> layout below still apply.
+
 A desktop widget that plays a GIF. The user pastes the web address of a GIF in the widget settings and the GIF loops inside the widget. This file describes only this widget. All lengths are CSS pixels at 1x scale. Reference renders are in `references/png/`.
 
 ## 1. One widget, two shapes
