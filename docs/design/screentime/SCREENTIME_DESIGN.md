@@ -96,12 +96,7 @@ Letters `S M T W T F S`, Sunday first. Saturday and Sunday letters use `--ink-2`
 
 ## 11. Data source
 
-Not decided yet. The widget needs active time per day, where idle time does not count. Ask the user before building. Options:
-
-1. ActivityWatch with its AFK watcher, read from its local HTTP API.
-2. A small timer inside the GNOME extension that counts seconds while the session is not idle (GNOME idle monitor), stored in a local file, one number per day.
-
-Whichever is chosen, hide it behind one function that returns hours per day for the current week, for example `getWeekHours(): number[]` with one entry per day from Sunday to today. The drawing code must only depend on that array.
+Decided with the user: the record GNOME Shell already keeps, read only. See `docs/superpowers/specs/2026-12-23-screentime-widget-design.md`. The drawing code depends only on an array of hours per day, from Sunday to today.
 
 ## 12. Implementation notes for GNOME
 

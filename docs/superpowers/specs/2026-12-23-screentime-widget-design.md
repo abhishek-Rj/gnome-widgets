@@ -40,10 +40,14 @@ project differs from it.
   0 is inactive. `wallTimeSecs` is Unix time in seconds.
 - An active period runs from an entry with `newState` 1 to the next entry with
   `newState` 0. If the last entry is active, the period runs until now.
-- After a crash the file can hold two active entries in a row (18 repeats of
-  one kind or the other in the user's real file). The later one restarts the
-  period, so time the laptop was off is not counted. A repeated inactive entry
-  is ignored.
+- Two active entries in a row are one unbroken period. When the session goes
+  idle and active again within one second, GNOME's save step drops the idle
+  entry and keeps the active one. The user's file has 17 of these, none with a
+  reboot in between. A repeated inactive entry is ignored.
+- Known limits: after a sudden power loss, or in rare cases a suspend, the
+  file does not show when use stopped, so that gap is counted. GNOME's own
+  daily limit restarts at a repeated active entry, so it can count less than
+  the widget.
 - Entries later than now are ignored.
 - Periods are split at local midnight, using local dates rather than fixed
   24-hour steps so clock changes stay correct.

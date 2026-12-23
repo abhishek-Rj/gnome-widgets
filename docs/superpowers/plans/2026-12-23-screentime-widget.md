@@ -21,7 +21,7 @@
 
 ## Review Focus
 
-1. Two active entries in a row after a crash: time the laptop was off is not counted (Task 1 test).
+1. Two active entries in a row: one unbroken period (Task 1 test). The plan first treated these as crashes; the final review showed that was wrong.
 2. A period across midnight, or one that began last week: split by day, last week's part dropped (Task 1 test).
 3. A day whose clock changes: 23 or 25 hours, no drift (Task 1 test).
 4. Malformed or half-written file: the last values stay (Task 1 parse test, Task 3 wiring).
@@ -58,7 +58,7 @@ assert.deepEqual(weekHours([on(at(21, 9)), off(at(21, 11))], wed(12)), [0, 2, 0,
 assert.deepEqual(weekHours([on(at(21, 22)), off(at(22, 3))], wed(12)), [0, 2, 3, 0]);   // across midnight
 assert.deepEqual(weekHours([on(at(19, 20)), off(at(20, 1))], wed(12)), [1, 0, 0, 0]);   // began last week
 assert.deepEqual(weekHours([on(at(23, 10))], wed(12)), [0, 0, 0, 2]);                    // still active
-assert.deepEqual(weekHours([on(at(21, 1)), on(at(21, 9)), off(at(21, 10))], wed(12)), [0, 1, 0, 0]); // crash
+assert.deepEqual(weekHours([on(at(21, 9)), on(at(21, 13)), off(at(21, 14))], wed(12)), [0, 5, 0, 0]); // repeated active entry
 assert.deepEqual(weekHours([on(at(21, 9)), off(at(21, 10)), off(at(21, 12))], wed(12)), [0, 1, 0, 0]);
 assert.deepEqual(weekHours([on(at(23, 11)), off(at(23, 18))], wed(12)), [0, 0, 0, 1]);   // future entry ignored
 assert.deepEqual(weekHours([on(at(20, 1)), off(at(20, 2))], new Date(2026, 11, 20, 12)), [1]); // Sunday
@@ -186,6 +186,6 @@ README: move Screen time from planned to built; add setup notes (Settings > Well
 
 ## Final checks
 
-- [ ] Tick every completed step in this plan.
-- [ ] One fresh whole-branch review; fix Critical and Important findings.
+- [x] Tick every completed step in this plan.
+- [x] One fresh whole-branch review; fix Critical and Important findings.
 - [ ] By the user, after logging out and back in: turn on Screen time; check the numbers, dragging, corner radius, and light and dark themes.

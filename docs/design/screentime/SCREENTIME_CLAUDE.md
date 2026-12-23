@@ -19,7 +19,7 @@ Build one GNOME desktop widget: the average screen time per day for the current 
 
 ## Workflow
 
-- Ask the user which data source to use before writing the data layer (see section 11 of the design file). Do not pick one silently.
+- The data source is decided: the record GNOME Shell keeps, read only (see section 11 of the design file).
 - Keep the data layer separate from drawing. The drawing code takes an array of hours per day (Sunday to today) and nothing else.
 - Recompute the average every minute and at local midnight. Reset the week on Sunday at midnight.
 - After building, compare against both reference PNGs at 2x and fix differences before moving on.
