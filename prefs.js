@@ -1,7 +1,12 @@
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import { normalizePath } from './lib/gif.js';
+
+const GIF_SHAPES = [['square', 'Square'], ['wide', 'Wide']];
+const GIF_FITS = [['cover', 'Fill the widget'], ['contain', 'Show the whole GIF']];
 
 export default class GnomeWidgetsPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -33,6 +38,10 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         widgetsGroup.add(screenTimeRow);
         settings.bind('screentime-enabled', screenTimeRow, 'active', Gio.SettingsBindFlags.DEFAULT);
 
+        const gifRow = new Adw.SwitchRow({ title: 'GIF' });
+        widgetsGroup.add(gifRow);
+        settings.bind('gif-enabled', gifRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
         const githubGroup = new Adw.PreferencesGroup({ title: 'GitHub' });
         page.add(githubGroup);
 
@@ -63,6 +72,8 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         photoGroup.add(intervalRow);
         settings.bind('photo-rotation-interval', intervalRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 
+        page.add(this._createGifGroup(window, settings));
+
         const appearanceGroup = new Adw.PreferencesGroup({ title: 'Appearance' });
         page.add(appearanceGroup);
 
@@ -77,5 +88,87 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         });
         appearanceGroup.add(radiusRow);
         settings.bind('corner-radius', radiusRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+    }
+
+    _createGifGroup(window, settings) {
+        const group = new Adw.PreferencesGroup({ title: 'GIF' });
+
+        // Applied with Enter or the check mark, not on every key press: each
+        // half-typed location would make the widget report a missing file.
+        const locationRow = new Adw.EntryRow({
+            title: 'File location',
+            text: settings.get_string('gif-path'),
+            show_apply_button: true,
+        });
+        locationRow.connect('apply', () => {
+            settings.set_string('gif-path', locationRow.text.trim());
+        });
+        const pathChangedId = settings.connect('changed::gif-path', () => {
+            const path = settings.get_string('gif-path');
+            if (locationRow.text !== path)
+                locationRow.text = path;
+        });
+        window.connect('close-request', () => {
+            settings.disconnect(pathChangedId);
+            return false;
+        });
+
+        const browseButton = new Gtk.Button({ label: 'Browse', valign: Gtk.Align.CENTER });
+        browseButton.connect('clicked', () => this._chooseGif(window, settings));
+        locationRow.add_suffix(browseButton);
+        group.add(locationRow);
+
+        group.add(this._createChoiceRow(settings, 'gif-shape', 'Shape', GIF_SHAPES));
+        group.add(this._createChoiceRow(settings, 'gif-fit', 'Fit', GIF_FITS));
+
+        const reloadRow = new Adw.ActionRow({
+            title: 'Reload',
+            subtitle: 'Use this after changing the file itself',
+        });
+        const reloadButton = new Gtk.Button({ label: 'Reload', valign: Gtk.Align.CENTER });
+        reloadButton.connect('clicked', () => {
+            settings.set_int('gif-reload-nonce', settings.get_int('gif-reload-nonce') + 1);
+        });
+        reloadRow.add_suffix(reloadButton);
+        group.add(reloadRow);
+
+        return group;
+    }
+
+    // `choices` is a list of [settings value, label].
+    _createChoiceRow(settings, key, title, choices) {
+        const row = new Adw.ComboRow({
+            title,
+            model: Gtk.StringList.new(choices.map(([, label]) => label)),
+            selected: choices.findIndex(([value]) => value === settings.get_string(key)),
+        });
+        row.connect('notify::selected', () => {
+            settings.set_string(key, choices[row.selected][0]);
+        });
+        return row;
+    }
+
+    _chooseGif(window, settings) {
+        const filter = new Gtk.FileFilter({ name: 'GIF files' });
+        filter.add_mime_type('image/gif');
+        const filters = new Gio.ListStore({ item_type: Gtk.FileFilter });
+        filters.append(filter);
+
+        const dialog = new Gtk.FileDialog({ title: 'Choose a GIF', filters });
+        const current = normalizePath(settings.get_string('gif-path'), GLib.get_home_dir());
+        if (current !== '')
+            dialog.set_initial_file(Gio.File.new_for_path(current));
+
+        dialog.open(window, null, (_dialog, result) => {
+            try {
+                const path = dialog.open_finish(result).get_path();
+                if (path !== null)
+                    settings.set_string('gif-path', path);
+            } catch (e) {
+                // Closing the dialog without choosing also ends up here.
+                if (!e.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED))
+                    logError(e, 'gnome-widgets: choosing a GIF failed');
+            }
+        });
     }
 }

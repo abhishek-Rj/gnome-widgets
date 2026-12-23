@@ -8,6 +8,7 @@ import { GithubGraphWidget } from './widgets/githubGraph.js';
 import { PhotoBoothWidget } from './widgets/photoBooth.js';
 import { CalendarWidget } from './widgets/calendar.js';
 import { ScreenTimeWidget } from './widgets/screenTime.js';
+import { GifWidget } from './widgets/gif.js';
 import { fetchContributionsHtml, loadCache, saveCache } from './ui/githubFetch.js';
 import {
     parseContributionsHtml, selectWindow, computeLevels, layoutGrid, resolveRenderDays,
@@ -17,6 +18,8 @@ import { getThumbnail } from './ui/photoThumbnails.js';
 import { pickNextPhoto, excludeFailed } from './lib/photoRotation.js';
 import { readHistory } from './ui/screenTimeHistory.js';
 import { parseTransitions, weekHours } from './lib/screenTime.js';
+import { loadGif, GifError } from './ui/gifFrames.js';
+import { normalizePath } from './lib/gif.js';
 
 const GITHUB_DEBOUNCE_MS = 800;
 const GITHUB_REFRESH_INTERVAL_SECONDS = 30 * 60;
@@ -29,6 +32,9 @@ const CALENDAR_DEFAULT_Y = 412;
 const SCREENTIME_DEFAULT_X = 224;
 const SCREENTIME_DEFAULT_Y = 412;
 const SCREENTIME_REFRESH_INTERVAL_SECONDS = 60;
+const GIF_DEFAULT_X = 408;
+const GIF_DEFAULT_Y = 40;
+const GIF_RADIUS_DELAY_MS = 300;
 
 export default class GnomeWidgetsExtension extends Extension {
     enable() {
@@ -70,12 +76,20 @@ export default class GnomeWidgetsExtension extends Extension {
             screenTimeY = SCREENTIME_DEFAULT_Y;
         }
 
+        let gifX = this._settings.get_int('gif-x');
+        let gifY = this._settings.get_int('gif-y');
+        if (gifX < 0 || gifY < 0) {
+            gifX = GIF_DEFAULT_X;
+            gifY = GIF_DEFAULT_Y;
+        }
+
         this._overlay = new OverlayManager();
         this._clock = new ClockWidget(radius, 'light');
         this._github = new GithubGraphWidget(radius, 'light');
         this._photo = new PhotoBoothWidget(radius, 'light');
         this._calendar = new CalendarWidget(radius, 'light');
         this._screenTime = new ScreenTimeWidget(radius, 'light');
+        this._gif = new GifWidget(radius, 'light', this._settings.get_string('gif-shape'));
         this._currentPhotoPath = null;
         this._failedPhotoKeys = new Set();
         this._theme = new ThemeWatcher(theme => {
@@ -84,6 +98,7 @@ export default class GnomeWidgetsExtension extends Extension {
             this._photo.setTheme(theme);
             this._calendar.setTheme(theme);
             this._screenTime.setTheme(theme);
+            this._gif.setTheme(theme);
         });
 
         this._clockVisible = this._settings.get_boolean('clock-enabled');
@@ -105,6 +120,10 @@ export default class GnomeWidgetsExtension extends Extension {
         this._screenTimeVisible = this._settings.get_boolean('screentime-enabled');
         if (this._screenTimeVisible)
             this._overlay.addWidget(this._screenTime.actor, screenTimeX, screenTimeY);
+
+        this._gifVisible = this._settings.get_boolean('gif-enabled');
+        if (this._gifVisible)
+            this._overlay.addWidget(this._gif.actor, gifX, gifY);
 
         this._positionChangedId = this._clock.connect('position-changed', (_clock, px, py) => {
             this._settings.set_int('clock-x', px);
@@ -131,6 +150,11 @@ export default class GnomeWidgetsExtension extends Extension {
             this._settings.set_int('screentime-y', py);
         });
 
+        this._gifPositionChangedId = this._gif.connect('position-changed', (_gif, px, py) => {
+            this._settings.set_int('gif-x', px);
+            this._settings.set_int('gif-y', py);
+        });
+
         this._radiusChangedId = this._settings.connect('changed::corner-radius', () => {
             const newRadius = this._settings.get_int('corner-radius');
             this._clock.setCornerRadius(newRadius);
@@ -138,6 +162,8 @@ export default class GnomeWidgetsExtension extends Extension {
             this._photo.setCornerRadius(newRadius);
             this._calendar.setCornerRadius(newRadius);
             this._screenTime.setCornerRadius(newRadius);
+            this._gif.setCornerRadius(newRadius);
+            this._queueGifReload();
         });
 
         this._enabledChangedId = this._settings.connect('changed::clock-enabled', () => {
@@ -223,6 +249,25 @@ export default class GnomeWidgetsExtension extends Extension {
             }
         });
 
+        this._gifEnabledChangedId = this._settings.connect('changed::gif-enabled', () => {
+            const enabled = this._settings.get_boolean('gif-enabled');
+            if (enabled === this._gifVisible)
+                return;
+
+            this._gifVisible = enabled;
+            if (enabled) {
+                const px = this._settings.get_int('gif-x');
+                const py = this._settings.get_int('gif-y');
+                this._overlay.addWidget(this._gif.actor,
+                    px < 0 ? GIF_DEFAULT_X : px, py < 0 ? GIF_DEFAULT_Y : py);
+                this._loadGif();
+            } else {
+                this._gifCancellable?.cancel();
+                this._gif.stop();
+                this._overlay.removeWidget(this._gif.actor);
+            }
+        });
+
         this._githubDebounceId = null;
         this._githubUsernameChangedId = this._settings.connect('changed::github-username', () => {
             if (this._githubDebounceId)
@@ -266,6 +311,85 @@ export default class GnomeWidgetsExtension extends Extension {
                 return GLib.SOURCE_CONTINUE;
             });
         this._refreshScreenTime();
+
+        this._gifReloadDelayId = null;
+        this._gifSettingIds = ['gif-path', 'gif-shape', 'gif-fit', 'gif-reload-nonce'].map(
+            key => this._settings.connect(`changed::${key}`, () => this._loadGif()));
+        this._interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
+        this._animationsChangedId = this._interfaceSettings.connect(
+            'changed::enable-animations', () => this._loadGif());
+        // Frames are made for one monitor scale.
+        this._gifScaleChangedId = this._gif.actor.connect('resource-scale-changed', () => {
+            if (this._gif.actor.get_resource_scale() !== this._gifScale)
+                this._loadGif();
+        });
+        this._loadGif();
+    }
+
+    _queueGifReload() {
+        if (this._gifReloadDelayId)
+            GLib.source_remove(this._gifReloadDelayId);
+
+        // Holding down the radius button changes it many times a second.
+        this._gifReloadDelayId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, GIF_RADIUS_DELAY_MS, () => {
+            this._gifReloadDelayId = null;
+            this._loadGif();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    async _loadGif() {
+        if (!this._gifVisible)
+            return;
+
+        this._gifCancellable?.cancel();
+        const cancellable = new Gio.Cancellable();
+        this._gifCancellable = cancellable;
+
+        const gif = this._gif;
+        const shape = this._settings.get_string('gif-shape');
+        const fit = this._settings.get_string('gif-fit');
+        const path = normalizePath(this._settings.get_string('gif-path'), GLib.get_home_dir());
+        const [slotWidth, slotHeight] = GifWidget.slotSize(shape);
+        this._gifScale = gif.actor.get_resource_scale();
+        const show = state => {
+            gif.setShape(shape);
+            gif.showStatus(state);
+        };
+
+        if (path === '') {
+            show('empty');
+            return;
+        }
+        // A GIF that is already playing stays until the new one is ready.
+        if (!gif.isPlaying)
+            show('loading');
+
+        try {
+            const frames = await loadGif(path, {
+                slotWidth,
+                slotHeight,
+                scale: this._gifScale,
+                fit,
+                radius: GifWidget.slotRadius(this._settings.get_int('corner-radius')),
+                animate: this._interfaceSettings.get_boolean('enable-animations'),
+            }, cancellable);
+            // The extension may have been disabled, or a newer load started,
+            // while this one was finishing.
+            if (cancellable.is_cancelled())
+                return;
+            gif.setShape(shape);
+            gif.play(frames, fit);
+        } catch (e) {
+            if (cancellable.is_cancelled())
+                return;
+            show(e instanceof GifError ? e.kind : 'missing');
+            // GifError messages never contain the file's location.
+            if (e instanceof GifError)
+                console.warn(`gnome-widgets: GIF not loaded: ${e.message}`);
+            else
+                logError(e, 'gnome-widgets: showing the GIF failed');
+        }
     }
 
     async _refreshScreenTime() {
@@ -409,6 +533,13 @@ export default class GnomeWidgetsExtension extends Extension {
         this._calendarEnabledChangedId = null;
         this._settings.disconnect(this._screenTimeEnabledChangedId);
         this._screenTimeEnabledChangedId = null;
+        this._settings.disconnect(this._gifEnabledChangedId);
+        this._gifEnabledChangedId = null;
+        this._gifSettingIds.forEach(id => this._settings.disconnect(id));
+        this._gifSettingIds = null;
+        this._interfaceSettings.disconnect(this._animationsChangedId);
+        this._animationsChangedId = null;
+        this._interfaceSettings = null;
 
         this._clock.disconnect(this._positionChangedId);
         this._positionChangedId = null;
@@ -420,6 +551,10 @@ export default class GnomeWidgetsExtension extends Extension {
         this._calendarPositionChangedId = null;
         this._screenTime.disconnect(this._screenTimePositionChangedId);
         this._screenTimePositionChangedId = null;
+        this._gif.disconnect(this._gifPositionChangedId);
+        this._gifPositionChangedId = null;
+        this._gif.actor.disconnect(this._gifScaleChangedId);
+        this._gifScaleChangedId = null;
 
         if (this._githubDebounceId) {
             GLib.source_remove(this._githubDebounceId);
@@ -431,6 +566,10 @@ export default class GnomeWidgetsExtension extends Extension {
         this._photoRotationTimerId = null;
         GLib.source_remove(this._screenTimeTimerId);
         this._screenTimeTimerId = null;
+        if (this._gifReloadDelayId) {
+            GLib.source_remove(this._gifReloadDelayId);
+            this._gifReloadDelayId = null;
+        }
 
         if (this._githubCancellable) {
             this._githubCancellable.cancel();
@@ -440,12 +579,16 @@ export default class GnomeWidgetsExtension extends Extension {
         this._screenTimeCancellable?.cancel();
         this._screenTimeCancellable = null;
 
+        this._gifCancellable?.cancel();
+        this._gifCancellable = null;
+
         this._theme.destroy();
         this._clock.destroy();
         this._github.destroy();
         this._photo.destroy();
         this._calendar.destroy();
         this._screenTime.destroy();
+        this._gif.destroy();
         this._overlay.destroy();
 
         this._theme = null;
@@ -454,6 +597,7 @@ export default class GnomeWidgetsExtension extends Extension {
         this._photo = null;
         this._calendar = null;
         this._screenTime = null;
+        this._gif = null;
         this._overlay = null;
         this._settings = null;
         this._clockVisible = null;
@@ -461,6 +605,8 @@ export default class GnomeWidgetsExtension extends Extension {
         this._photoVisible = null;
         this._calendarVisible = null;
         this._screenTimeVisible = null;
+        this._gifVisible = null;
+        this._gifScale = null;
         this._currentPhotoPath = null;
         this._failedPhotoKeys = null;
     }

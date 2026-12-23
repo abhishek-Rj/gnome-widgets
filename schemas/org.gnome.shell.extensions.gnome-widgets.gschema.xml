@@ -79,5 +79,41 @@
       <default>-1</default>
       <summary>Screen time widget y position (-1 = unset, use default spawn position)</summary>
     </key>
+    <key name="gif-enabled" type="b">
+      <default>false</default>
+      <summary>Whether the GIF widget is shown</summary>
+    </key>
+    <key name="gif-x" type="i">
+      <default>-1</default>
+      <summary>GIF widget x position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="gif-y" type="i">
+      <default>-1</default>
+      <summary>GIF widget y position (-1 = unset, use default spawn position)</summary>
+    </key>
+    <key name="gif-path" type="s">
+      <default>''</default>
+      <summary>Location of the GIF file on this computer</summary>
+    </key>
+    <key name="gif-shape" type="s">
+      <choices>
+        <choice value="square"/>
+        <choice value="wide"/>
+      </choices>
+      <default>'square'</default>
+      <summary>Shape of the GIF widget</summary>
+    </key>
+    <key name="gif-fit" type="s">
+      <choices>
+        <choice value="cover"/>
+        <choice value="contain"/>
+      </choices>
+      <default>'cover'</default>
+      <summary>Whether the GIF fills the widget (cover) or is shown whole (contain)</summary>
+    </key>
+    <key name="gif-reload-nonce" type="i">
+      <default>0</default>
+      <summary>Bumped by the prefs "Reload" button to read the GIF file again</summary>
+    </key>
   </schema>
 </schemalist>
