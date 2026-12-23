@@ -73,7 +73,13 @@ solid cards instead.
 
 ## Requirements
 
-- GNOME Shell 51.x, Wayland.
+- GNOME Shell 45 to 51, Wayland. Built and used on 51; also reported
+  working on 46. The other versions were checked against GNOME's source
+  code but not run, so please open an issue if something breaks. GNOME 44
+  and older can't load it.
+- The Screen time widget needs GNOME 48 or newer, the first version that
+  keeps a screen time record. On 45 to 47 its bars stay empty; the other
+  widgets don't depend on it.
 - No npm dependencies for the extension itself. Node.js is only needed
   to run the pure-logic unit tests in `lib/`.
 
@@ -115,7 +121,7 @@ are off by default; here is what each one needs:
   preferences UI yet. Photos change every 15 seconds by default; set
   your own time (5 to 3600 seconds) under the "Photo booth" group in
   preferences.
-- **Screen time** — turn its switch on. It shows this week's daily
+- **Screen time** (GNOME 48 or newer) — turn its switch on. It shows this week's daily
   average and a bar per day, from the record GNOME already keeps on your
   computer, so Screen Time must be on in Settings > Wellbeing. GNOME
   counts all time you are not idle, so anything that blocks idle (such as

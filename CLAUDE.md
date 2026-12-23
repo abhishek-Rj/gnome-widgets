@@ -8,7 +8,11 @@ inspired by macOS widget design.
 
 ## Environment
 
-- Target: GNOME Shell 51.2, Wayland (not X11).
+- Developed on GNOME Shell 51.2, Wayland (not X11). `metadata.json`
+  declares 45 to 51: 45 is the floor (ES modules, `Adw.SwitchRow`), 46 was
+  reported working by another user, the rest were checked only by reading
+  GNOME's source. Don't use an API newer than 45 without a fallback. Screen
+  time data exists only from 48.
 - Deployment: the extension directory is **symlinked** into
   `~/.local/share/gnome-shell/extensions/<uuid>`, not copied. Never `cp`
   built output there — always `ln -s`.
@@ -202,6 +206,6 @@ Screen time widget implemented: daily average and a bar per day for the
 current week, read once a minute from GNOME Shell's own private record,
 `~/.local/share/gnome-shell/session-active-history.json`
 (`lib/screenTime.js`, `ui/screenTimeHistory.js`, `widgets/screenTime.js`).
-Never write to that file, and recheck its format before supporting a new
-GNOME version. The longest day of the week sets the chart scale. Not yet
+Never write to that file. Its format is the same in 48 to 51; recheck it
+before supporting a new GNOME version. The longest day of the week sets the chart scale. Not yet
 live-verified (requires a session restart).
