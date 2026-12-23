@@ -38,7 +38,8 @@ locations also work.
 1. Check the file size, then read it without blocking the desktop.
 2. Read the header ourselves: is it a GIF, its size, its number of frames.
    This happens before decoding, so a huge GIF never reaches the decoder.
-3. Decode with GdkPixbuf, in its own background thread.
+3. Decode with GdkPixbuf, passing only the part step 2 checked. It loads in a
+   background thread; newer versions decode the later frames as they are due.
 4. During the first loop, resize each frame when it is due, round its corners,
    and keep it. After the last frame, free the original.
 5. Later loops only reuse the kept frames.

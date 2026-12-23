@@ -6,6 +6,7 @@ import {
 } from '../lib/gif.js';
 
 const MAX_FILE_BYTES = 15 * 1000 * 1000;
+const GIF_TRAILER = 0x3b;
 
 Gio._promisify(Gio.File.prototype, 'query_info_async', 'query_info_finish');
 Gio._promisify(Gio.File.prototype, 'load_contents_async', 'load_contents_finish');
@@ -17,6 +18,15 @@ export class GifError extends Error {
         super(message);
         this.kind = kind;
     }
+}
+
+// Only what gifInfo() has checked. Some decoders read on past a stray byte or
+// refuse a file whose last frame is cut off.
+function checkedPart(contents, end) {
+    const part = new Uint8Array(end + 1);
+    part.set(contents.subarray(0, end));
+    part[end] = GIF_TRAILER;
+    return part;
 }
 
 function decode(bytes, cancellable) {
@@ -62,7 +72,7 @@ export async function loadGif(path, options, cancellable) {
         if (isTooLarge(info, slotWidth, slotHeight, scale))
             throw new GifError('tooLarge', 'memory limit');
 
-        const animation = await decode(contents, cancellable);
+        const animation = await decode(checkedPart(contents, info.end), cancellable);
         cancellable.set_error_if_cancelled();
         return new GifFrames(animation, animate ? info.delays : info.delays.slice(0, 1), options);
     } catch (e) {
@@ -119,7 +129,13 @@ export class GifFrames {
         const elapsed = this._time.tv_usec + Math.max(0, this._iter.get_delay_time()) * 1000;
         this._time.tv_sec += Math.floor(elapsed / 1000000);
         this._time.tv_usec = elapsed % 1000000;
-        this._iter.advance(this._time);
+
+        // Just past the boundary: GdkPixbuf 2.44.0 to 2.44.4 still show the
+        // old frame at the exact moment it ends.
+        const target = new GLib.TimeVal();
+        target.tv_sec = this._time.tv_sec;
+        target.tv_usec = this._time.tv_usec + 1;
+        this._iter.advance(target);
     }
 
     _resize(source) {
