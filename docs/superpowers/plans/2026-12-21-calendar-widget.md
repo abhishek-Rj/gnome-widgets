@@ -8,7 +8,7 @@
 
 **Tech Stack:** GJS (GObject Introspection JavaScript), St/Clutter/Cairo/PangoCairo/GLib, Node.js built-in test runner (`node --test lib/`) for pure logic, no new dependencies.
 
-**Spec:** `docs/superpowers/specs/2026-12-21-calendar-widget-design.md` (and `docs/design/DESIGN.md` §6, which that design doc argues from and partly supersedes — read both).
+**Spec:** `docs/superpowers/specs/2026-12-21-calendar-widget-design.md` (and `docs/design/calendar/CALENDAR_DESIGN.md` §1, which that design doc argues from and partly supersedes — read both).
 
 ## Global Constraints
 
@@ -217,7 +217,7 @@ Structure mirrors `widgets/clock.js` almost exactly (self-contained, Cairo-drawn
 
 - Imports: `St`, `Clutter`, `GObject`, `Cairo` (`gi://cairo`), `Pango`, `PangoCairo`, `GLib`, plus `exceedsDragThreshold`, `rectsOverlap`, `getOccupiedRects`, and from `../lib/calendarGrid.js`: `parseIsoDate`, `buildCalendarWeeks`, `monthLabel`, `isWeekendColumn`, `calendarCellMetrics`.
 - `CARD_SIZE = 168`, `DRAG_THRESHOLD_PX = 6`, `PADDING = 16`, `MONTH_LABEL_HEIGHT = 14`, `MONTH_WEEKDAY_GAP = 6`, `WEEKDAY_ROW_HEIGHT = 12`, `WEEKDAY_GRID_GAP = 4`, `GRID_CONTENT_WIDTH = 136`, `GRID_COLUMNS = 7`, `MONTH_LABEL_SIZE = 11`, `WEEKDAY_LABEL_SIZE = 10`.
-- Exact color values, copied from `docs/design/references/tokens.css` the same way `widgets/clock.js`'s `TICK_COLOR` constant does:
+- Exact color values, copied from `docs/design/calendar/references/tokens.css` the same way `widgets/clock.js`'s `TICK_COLOR` constant does:
   - `--ink`: light `#17181a`, dark `#f2f4f2`.
   - `--ink-2`: light `#5f6368`, dark `#b4bbb6`.
   - `--red`: `#c8261f` (same both themes).

@@ -1,5 +1,5 @@
 /* Shared widget surface. Colors are the exact tokens from
-   docs/design/references/tokens.css. Corner radius is left out here on
+   docs/design/<widget>/references/tokens.css. Corner radius is left out here on
    purpose -- it's the user's adjustable setting, applied inline per
    widget via setCornerRadius(), not a fixed design constant. */
 

@@ -14,8 +14,8 @@
 
 - GNOME Shell 51.2, Wayland, single monitor, no npm dependencies (project-wide).
 - No GitHub token or OAuth anywhere — the public `github.com/users/<username>/contributions` endpoint only.
-- Card size 352x168, content box 320x136, grid 16 week-columns x 7 day-rows, Sunday on row 0, filled column by column, 4px gap, radius 4 per cell (`docs/design/DESIGN.md` section 8).
-- Level colors are the exact tokens from `docs/design/references/tokens.css`: light `--g0: rgba(23,24,26,0.08)`, `--g1: #b4efbf`, `--g2: #62d57d`, `--g3: #2da44e`, `--g4: #14773a`; dark `--g0: rgba(255,255,255,0.10)`, `--g1: #1e5e34`, `--g2: #2b8a46`, `--g3: #43b862`, `--g4: #7be495`.
+- Card size 352x168, content box 320x136, grid 16 week-columns x 7 day-rows, Sunday on row 0, filled column by column, 4px gap, radius 4 per cell (`docs/design/github/GITHUB_DESIGN.md` section 1).
+- Level colors are the exact tokens from `docs/design/github/references/tokens.css`: light `--g0: rgba(23,24,26,0.08)`, `--g1: #b4efbf`, `--g2: #62d57d`, `--g3: #2da44e`, `--g4: #14773a`; dark `--g0: rgba(255,255,255,0.10)`, `--g1: #1e5e34`, `--g2: #2b8a46`, `--g3: #43b862`, `--g4: #7be495`.
 - Levels computed via quartiles of the window's own non-zero daily counts, never fixed thresholds, never GitHub's own `data-level`.
 - Future days (after today, in the current/last week-column) render with no fill at all, not level 0.
 - Empty/error state (no username, or a failed fetch with nothing cached) is just the same grid pipeline run on an all-zero-count window — no special asset or error text.
@@ -382,7 +382,7 @@ these constants are revisited later). For each `[col][row]` cell: skip
 drawing entirely when the cell is `null` (future day — no fill at all);
 otherwise fill a `cellW x cellH` rounded rect (radius 4) at
 `16 + col * (cellW + 4), 16 + row * (cellH + 4)` using the level color
-from a `GRAPH_LEVEL_COLOR` table (exact tokens from `docs/design/references/tokens.css`,
+from a `GRAPH_LEVEL_COLOR` table (exact tokens from `docs/design/github/references/tokens.css`,
 listed in Global Constraints above), keyed by `this._theme` the same way
 `widgets/clock.js`'s `TICK_COLOR` is.
 

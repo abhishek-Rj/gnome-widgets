@@ -53,9 +53,9 @@ today's date circled. Fourth and final widget in the v1 build order
 
 ## Constraints
 
-Carried verbatim from `CLAUDE.md` / `docs/design/DESIGN.md` §6, plus
+Carried verbatim from `CLAUDE.md` / `docs/design/calendar/CALENDAR_DESIGN.md` §1, plus
 exact values confirmed by viewing both reference renders directly
-(`docs/design/references/png/calendar-light.png`,
+(`docs/design/calendar/references/png/calendar-light.png`,
 `calendar-dark.png`) rather than trusting the spec text alone:
 
 - 168x168 unit size, 16px padding on all sides (DESIGN.md §6, §3).

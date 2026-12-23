@@ -20,7 +20,7 @@ const CONTENT_MARGIN = 16;
 const CELL_WIDTH = (320 - (GRID_COLUMNS - 1) * GRID_GAP) / GRID_COLUMNS;
 const CELL_HEIGHT = (136 - (GRID_ROWS - 1) * GRID_GAP) / GRID_ROWS;
 
-// Exact tokens from docs/design/references/tokens.css.
+// Exact tokens from docs/design/github/references/tokens.css.
 const GRAPH_LEVEL_COLOR = {
     light: [
         [0x17 / 255, 0x18 / 255, 0x1a / 255, 0.08],

@@ -71,13 +71,15 @@ Full rationale: `docs/superpowers/specs/2026-12-20-gnome-widgets-architecture-de
 
 ## Visual design
 
-`docs/design/DESIGN.md` is the finalized visual spec (geometry, color
-tokens for light + dark, typography, exact per-widget rules) — read it,
-and `docs/design/references/tokens.css`/`tokens.json`, before writing or
-changing any widget's look. Reference renders are in
-`docs/design/references/png/` and embedded in the README.
+Every widget has a folder in `docs/design/` (`calendar`, `clock`, `github`,
+`photo`, `screentime`, `gif`) with the same contents: `<NAME>_DESIGN.md`
+(exact specification), `<NAME>_CLAUDE.md` (short context) and `references/`
+(tokens, renders, source). Read the widget's folder before writing or
+changing its look, and give any new widget a folder like these.
+`docs/design/DESIGN.md` holds only the shared rules, and
+`docs/design/overview/` the pictures of the first four together.
 
-That design package was authored independently of this project's
+The first four widgets' design package was authored independently of this project's
 already-built architecture and had its own opinions on a few points.
 Where the two disagreed, these were resolved explicitly with the user —
 **the architecture decisions above win**, not the design package's
@@ -108,7 +110,7 @@ specified and supersedes the original rougher `~/Pictures/inspo/`
 references for visual decisions.
 
 Two further user corrections after seeing the clock live, also recorded
-in `docs/design/DESIGN.md` section 7 directly:
+in `docs/design/clock/CLOCK_DESIGN.md` directly:
 
 - The tick ring lights up per **second**, not per minute (one more tick
   live every second, resetting each minute) — overriding the design

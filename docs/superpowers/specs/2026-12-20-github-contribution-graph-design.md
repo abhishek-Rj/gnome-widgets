@@ -12,7 +12,7 @@ account setup beyond typing a GitHub username.
 
 - A 352x168 card rendering the contribution grid: 16 week-columns x 7
   day-rows, Sunday on the top row, filled column by column, per
-  `docs/design/DESIGN.md` section 8.
+  `docs/design/github/GITHUB_DESIGN.md` section 1.
 - Username is entered in the extension's GNOME Extensions preferences GUI
   and is **saved as the user types/leaves the field** — no separate Save
   button, matching how every other prefs control in this project already

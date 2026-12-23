@@ -13,7 +13,7 @@ import {
 
 const DRAG_THRESHOLD_PX = 6;
 const CARD_SIZE = 168;
-// DESIGN.md specifies 16px padding (matching the other three widgets),
+// CALENDAR_DESIGN.md specifies 16px padding (matching the other three widgets),
 // but the user found it too much whitespace live and asked to reduce it
 // specifically for this widget -- a deliberate deviation, not a bug.
 const PADDING = 12;
@@ -29,7 +29,7 @@ const WEEKDAY_LABEL_SIZE = 10;
 const FONT_FAMILY = 'Inter 18pt';
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-// Exact tokens from docs/design/references/tokens.css.
+// Exact tokens from docs/design/calendar/references/tokens.css.
 const COLOR = {
     light: {
         ink: [0x17 / 255, 0x18 / 255, 0x1a / 255],

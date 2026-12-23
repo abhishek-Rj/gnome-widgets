@@ -1,12 +1,6 @@
 # DESIGN.md: GNOME desktop widgets
 
-Four desktop widgets that read as one set: calendar, clock, GitHub contribution graph, photo frame. This file is the full visual specification. All lengths are CSS pixels at 1x scale.
-
-Source of truth, in this order:
-1. This file.
-2. `references/tokens.css` and `references/tokens.json` (same numbers, machine readable).
-3. `references/png/*.png` (rendered references at 2x, light and dark, on a stand in green wallpaper).
-4. `references/source/*.dc.html` (the design file as authored, plain HTML with inline styles).
+The rules shared by the first four widgets: calendar, clock, GitHub contribution graph, photo frame. Each widget's own specification is in its own folder (see section 12). All lengths are CSS pixels at 1x scale.
 
 The wallpaper in the PNGs is only a stand in so the translucent surface has something to blur. It is not part of the widgets.
 
@@ -47,7 +41,7 @@ If display scaling is fractional, multiply every length by one factor. Do not ro
 
 ## 4. Tokens
 
-Names match `references/tokens.css`.
+All four widgets' colours together. Each widget's `references/tokens.css` holds the ones it uses, under the same names.
 
 | Token | Light | Dark |
 | --- | --- | --- |
@@ -98,50 +92,23 @@ Contrast, measured on the darkest and brightest areas of the stand in wallpaper:
 
 ## 6. Calendar, 168 x 168
 
-Reference: `references/png/calendar-light.png`, `calendar-dark.png`.
-
-- Vertical order inside the 16 padding: month label (14px line), 6px gap, weekday row (12px line), 4px gap, date grid filling the rest.
-- Date grid: 7 columns x 5 rows, equal cells, content centred. Content width 136, so a column is about 19.4px.
-- Colour by column, not by past or future: Sunday and Saturday columns use `--ink-2`, Monday to Friday use `--ink`. The weekday letters follow the same rule.
-- Today: solid `--red` circle, 19px across, numeral in `--on-accent`, 12px bold. It is the only filled shape and it keeps the red whichever column today falls in (today in a weekend column still gets the circle, not grey text).
-- Month that needs 6 rows: circle 16px, numerals 11px. The widget height never changes.
-- Week starts on Sunday. Cells before the 1st and after the last day stay empty. No days from the neighbouring month.
-- Month label is the full month name in capitals, no year.
-- Redraw at local midnight.
+Moved to [`calendar/CALENDAR_DESIGN.md`](calendar/CALENDAR_DESIGN.md).
 
 ## 7. Clock, 168 x 168
 
-Reference: `references/png/clock-light.png`, `clock-dark.png`.
-
-- Digits only: no caption, no region or time zone name, no AM or PM glyph. 12 hour time, no leading zero (9:41, 12:05).
-- Digits centred in the widget: the 80px line box starts 44px from the top. Text is centred horizontally.
-- Digit size: 76px when the hour is 1 to 9, 64px when the hour is 10, 11 or 12 -- as a *starting point* only. The implementation must measure the actual rendered text with the real installed font and shrink below these if needed, so digits never touch or overlap the tick ring regardless of which font is actually available (the 142px/120px clearances below assumed the exact specified font; a fallback font can be wider). This was found to matter in practice: the original spec's fixed sizes overlapped the ring when Barlow Condensed/Oswald weren't installed and a wider system font was substituted.
-- Tick ring: 60 ticks at equal arc length along a rounded rectangle inset 8px from the widget edge with corner radius 14 (22 minus 8). Each tick is 5px long with round caps and points inward from the path.
-- Tick 0 is at top centre and they run clockwise. **Overridden by the user from this spec's original design**: elapsed ticks represent *seconds past the minute*, not minutes past the hour -- one more tick lights up every second, resetting each minute. (The original idea was minutes-past-the-hour, updated once a minute; the user asked for a live per-second ring instead.) Elapsed ticks use `--tick-on` and 2.25px width, the rest use `--tick-off` and 1.5px width.
-- Exact tick coordinates are in `references/clock-ticks.json` (origin top left of the widget). Perimeter of the path is about 583.96px, tick i sits at i / 60 of it.
-- Update every second (per the override above), not once a minute.
+Moved to [`clock/CLOCK_DESIGN.md`](clock/CLOCK_DESIGN.md).
 
 ## 8. Contribution graph, 352 x 168
 
-Reference: `references/png/graph-light.png`, `graph-dark.png`.
-
-- Only the dots. No name, no title, no range label, no legend, no counts, no tooltips.
-- The grid fills the 320 x 136 content box: 16 week columns x 7 day rows, filled column by column, Sunday on the top row. Gap 4. Cells are square, about 16 x 16, radius 4.
-- Levels `--g0` to `--g4`. Level 0 is a day with no contributions. For levels 1 to 4, split the visible range non zero daily counts into quartiles of the user's own data. Do not use fixed thresholds.
-- Days after today in the last column have no fill at all (not even `--g0`).
-- Data: GitHub GraphQL `contributionsCollection.contributionCalendar`, which needs a personal access token. Cache the last result on disk and show it if a refresh fails. Refresh about every 30 minutes.
+Moved to [`github/GITHUB_DESIGN.md`](github/GITHUB_DESIGN.md).
 
 ## 9. Photo, 168 x 168
 
-Reference: `references/png/photo-light.png`, `photo-dark.png`. The grey block with the word Photo in the references is a placeholder for the picture and is not drawn in the product.
-
-- Frame: `--photo-frame`, 6px padding, outer radius 22, same ring and shadow as the other widgets.
-- Picture: 156 x 156, radius 16, `object-fit: cover`, centred.
-- Rotate through a configurable folder on a configurable interval, 400ms cross fade. No caption, no overlay.
+Moved to [`photo/PHOTO_DESIGN.md`](photo/PHOTO_DESIGN.md).
 
 ## 10. Layout on the desktop
 
-- Place widgets on a 168px grid with 16px gaps and snap to it. The reference strip (`strip-light.png`, `strip-dark.png`) is calendar, clock, graph (2 units wide), photo.
+- Place widgets on a 168px grid with 16px gaps and snap to it. The reference strip (`overview/png/strip-light.png`, `strip-dark.png`) is calendar, clock, graph (2 units wide), photo.
 - Widgets are not interactive in v1. No hover or click states.
 
 ## 11. Checklist before calling a widget done
@@ -153,13 +120,16 @@ Reference: `references/png/photo-light.png`, `photo-dark.png`. The grey block wi
 5. Clock at 12:45 stays inside the ring. Calendar for a 6 row month (for example August 2026, which starts on a Saturday) fits.
 6. No text on the graph. No text other than digits on the clock.
 
-## 12. Files in `references/`
+## 12. Folders
 
-| Path | What it is |
+Every widget has its own folder with the same contents: `<NAME>_DESIGN.md` (specification), `<NAME>_CLAUDE.md` (short project context) and `references/` (`tokens.css`, `tokens.json`, `png/`, `source/`).
+
+| Folder | Widget |
 | --- | --- |
-| `tokens.css` | Geometry and both themes as CSS variables, plus the shared `.widget` rule |
-| `tokens.json` | Same numbers as JSON |
-| `clock-ticks.json` | 60 tick line segments for the 168 widget |
-| `png/calendar-*.png`, `clock-*.png`, `graph-*.png`, `photo-*.png` | Each widget at 2x on the stand in wallpaper, light and dark |
-| `png/strip-*.png` | All four together, 2x |
-| `source/*.dc.html`, `source/canvas.json` | The design file as authored (light theme). Calendar, Clock, Graph, Photo, Main (the strip) and Spec (the spec sheet) |
+| `calendar/` | Calendar |
+| `clock/` | Clock (also has `references/clock-ticks.json`) |
+| `github/` | GitHub contribution graph |
+| `photo/` | Photo booth |
+| `screentime/` | Screen time |
+| `gif/` | GIF |
+| `overview/` | Pictures and design boards that show the first four widgets together |

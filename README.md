@@ -34,25 +34,21 @@ implementation plans this was built from.
 
 ## Design
 
-The finalized visual spec for the first four widgets lives in
-[`docs/design/DESIGN.md`](docs/design/DESIGN.md) — exact geometry, color
-tokens (light + dark), typography, and per-widget rules. Reference
-renders (2x, on a stand-in wallpaper so the blur has something to show):
+Each widget has its own folder in `docs/design/` with its specification
+and a `references/` folder (design tokens, renders, and the design file as
+authored). The rules they share are in
+[`docs/design/DESIGN.md`](docs/design/DESIGN.md). Reference renders (2x,
+on a stand-in wallpaper):
 
-![All four widgets, dark theme](docs/design/references/png/strip-dark.png)
+![All four widgets, dark theme](docs/design/overview/png/strip-dark.png)
 
 | Widget | Light | Dark |
 |---|---|---|
-| Calendar | ![Calendar light](docs/design/references/png/calendar-light.png) | ![Calendar dark](docs/design/references/png/calendar-dark.png) |
-| Clock | ![Clock light](docs/design/references/png/clock-light.png) | ![Clock dark](docs/design/references/png/clock-dark.png) |
-| GitHub graph | ![Graph light](docs/design/references/png/graph-light.png) | ![Graph dark](docs/design/references/png/graph-dark.png) |
-| Photo | ![Photo light](docs/design/references/png/photo-light.png) | ![Photo dark](docs/design/references/png/photo-dark.png) |
+| Calendar ([spec](docs/design/calendar/CALENDAR_DESIGN.md)) | ![Calendar light](docs/design/calendar/references/png/calendar-light.png) | ![Calendar dark](docs/design/calendar/references/png/calendar-dark.png) |
+| Clock ([spec](docs/design/clock/CLOCK_DESIGN.md)) | ![Clock light](docs/design/clock/references/png/clock-light.png) | ![Clock dark](docs/design/clock/references/png/clock-dark.png) |
+| GitHub graph ([spec](docs/design/github/GITHUB_DESIGN.md)) | ![Graph light](docs/design/github/references/png/graph-light.png) | ![Graph dark](docs/design/github/references/png/graph-dark.png) |
+| Photo ([spec](docs/design/photo/PHOTO_DESIGN.md)) | ![Photo light](docs/design/photo/references/png/photo-light.png) | ![Photo dark](docs/design/photo/references/png/photo-dark.png) |
 | Screen time ([spec](docs/design/screentime/SCREENTIME_DESIGN.md)) | ![Screen time light](docs/design/screentime/references/png/screentime-light.png) | ![Screen time dark](docs/design/screentime/references/png/screentime-dark.png) |
-
-`docs/design/references/` also has the raw design tokens
-(`tokens.css`/`tokens.json`), exact clock tick-mark coordinates
-(`clock-ticks.json`), and the design file as authored
-(`source/*.dc.html`).
 
 ### Planned widget
 

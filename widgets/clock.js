@@ -21,7 +21,7 @@ const SAFE_TEXT_WIDTH = 138;
 const MIN_DIGIT_SIZE = 32;
 const DIGIT_SIZE_STEP = 2;
 
-// Exact tokens from docs/design/references/tokens.css.
+// Exact tokens from docs/design/clock/references/tokens.css.
 const TICK_COLOR = {
     light: { on: [0x17 / 255, 0x18 / 255, 0x1a / 255, 1], off: [0x17 / 255, 0x18 / 255, 0x1a / 255, 0.22] },
     dark: { on: [0xf2 / 255, 0xf4 / 255, 0xf2 / 255, 1], off: [0xf2 / 255, 0xf4 / 255, 0xf2 / 255, 0.26] },
