@@ -1,0 +1,61 @@
+/* Screen time widget tokens.
+   Names match the shared widget tokens, so if your project already defines
+   --radius, --surface, --ring, --shadow, --ink, --ink-2 and --g0, keep yours
+   and only add the three --blue tokens and the --st-* values. */
+
+:root {
+  --unit: 168px;
+  --radius: 22px;
+  --pad: 16px;
+  --blur: blur(24px) saturate(1.4);
+  --font-ui: 'Inter', 'Adwaita Sans', Cantarell, system-ui, sans-serif;
+
+  /* screen time only */
+  --st-chart-h: 60px;
+  --st-bar-w: 12px;
+  --st-bar-radius: 4px;
+  --st-stub-h: 4px;
+  --st-scale-hours: 6;
+  --st-today-circle: 16px;
+
+  /* light theme */
+  --surface: rgba(255,255,255,0.84);
+  --ring: rgba(255,255,255,0.70);
+  --shadow: 0 8px 24px rgba(0,0,0,0.16), 0 1px 2px rgba(0,0,0,0.12);
+  --ink: #17181a;
+  --ink-2: #5f6368;
+  --g0: rgba(23,24,26,0.08);
+  --blue: #0868e8;
+  --bar-past: rgba(8,104,232,0.38);
+  --on-blue: #ffffff;
+}
+
+/* dark theme, follows the system */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: rgba(28,30,32,0.72);
+    --ring: rgba(255,255,255,0.14);
+    --shadow: 0 8px 24px rgba(0,0,0,0.40), 0 1px 2px rgba(0,0,0,0.50);
+    --ink: #f2f4f2;
+    --ink-2: #b4bbb6;
+    --g0: rgba(255,255,255,0.10);
+    --blue: #409cff;
+    --bar-past: rgba(64,156,255,0.42);
+    --on-blue: #0b0d0f;
+  }
+}
+
+.widget {
+  width: var(--unit);
+  height: var(--unit);
+  box-sizing: border-box;
+  padding: var(--pad);
+  border-radius: var(--radius);
+  background: var(--surface);
+  backdrop-filter: var(--blur);
+  box-shadow: inset 0 0 0 1px var(--ring), var(--shadow);
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}

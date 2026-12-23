@@ -27,6 +27,15 @@ inspired by macOS widget design.
 3. Photo booth
 4. Calendar
 
+Next, designed but not built:
+
+5. Screen time: `docs/design/screentime/SCREENTIME_DESIGN.md`
+6. GIF: `docs/design/gif/GIFWIDGET_DESIGN.md`
+
+Read the matching spec and its `*_CLAUDE.md` before working on either.
+Both specs ask for an always-on blur with no solid fallback; the
+project-wide solid-card decision below wins over that.
+
 ## Architecture (decided)
 
 - One unified extension (`gnome-widgets@abhishekraj.xyz`), not one per

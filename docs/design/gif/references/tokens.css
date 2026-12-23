@@ -1,0 +1,73 @@
+/* GIF widget tokens.
+   Names match the shared widget tokens, so if your project already defines
+   --radius, --surface, --ring, --shadow, --ink, --frame and --slot, keep yours
+   and only add --slot-ink, --alert and the --gif-* values. */
+
+:root {
+  --unit: 168px;
+  --gap: 16px;
+  --wide: 352px;
+  --radius: 22px;
+  --frame-width: 6px;
+  --slot-radius: 16px;      /* radius minus frame width */
+  --pad: 16px;              /* padding inside the slot in status states */
+  --blur: blur(24px) saturate(1.4);
+  --font-ui: 'Inter', 'Adwaita Sans', Cantarell, system-ui, sans-serif;
+  --alert: #c8261f;
+
+  /* light theme */
+  --surface: rgba(255,255,255,0.84);
+  --frame: rgba(255,255,255,0.92);
+  --ring: rgba(255,255,255,0.70);
+  --shadow: 0 8px 24px rgba(0,0,0,0.16), 0 1px 2px rgba(0,0,0,0.12);
+  --slot: #cfe0cf;
+  --slot-ink: #3d4a40;
+  --ink: #17181a;
+}
+
+/* dark theme, follows the system */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: rgba(28,30,32,0.72);
+    --frame: rgba(28,30,32,0.82);
+    --ring: rgba(255,255,255,0.14);
+    --shadow: 0 8px 24px rgba(0,0,0,0.40), 0 1px 2px rgba(0,0,0,0.50);
+    --slot: #2a3a2f;
+    --slot-ink: #c9d4cc;
+    --ink: #f2f4f2;
+  }
+}
+
+/* the framed widget: translucent blur surface with the frame colour on top */
+.widget {
+  box-sizing: border-box;
+  height: var(--unit);
+  padding: var(--frame-width);
+  border-radius: var(--radius);
+  background: var(--frame);
+  backdrop-filter: var(--blur);
+  box-shadow: inset 0 0 0 1px var(--ring), var(--shadow);
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.widget.square { width: var(--unit); }
+.widget.wide   { width: var(--wide); }
+
+/* the rounded area inside the frame: holds the GIF or the status content */
+.widget .slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--slot-radius);
+  overflow: hidden;
+}
+.widget .slot.status {
+  box-sizing: border-box;
+  padding: var(--pad);
+  background: var(--slot);
+  color: var(--slot-ink);
+}
+/* contain mode: slot colour shows around the GIF */
+.widget .slot.contain { background: var(--slot); }

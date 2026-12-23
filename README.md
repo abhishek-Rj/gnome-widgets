@@ -6,7 +6,8 @@ that live directly on the desktop, always visible, at the same layer
 as desktop icons.
 
 > **Status:** early development. Foundation, Clock, GitHub contribution
-> graph, Photo booth, and Calendar widgets implemented.
+> graph, Photo booth, and Calendar widgets implemented. Screen time and
+> GIF widgets are designed but not built yet.
 
 ## How it works
 
@@ -33,7 +34,7 @@ implementation plans this was built from.
 
 ## Design
 
-The finalized visual spec for all four widgets lives in
+The finalized visual spec for the four built widgets lives in
 [`docs/design/DESIGN.md`](docs/design/DESIGN.md) — exact geometry, color
 tokens (light + dark), typography, and per-widget rules. Reference
 renders (2x, on a stand-in wallpaper so the blur has something to show):
@@ -51,6 +52,25 @@ renders (2x, on a stand-in wallpaper so the blur has something to show):
 (`tokens.css`/`tokens.json`), exact clock tick-mark coordinates
 (`clock-ticks.json`), and the design file as authored
 (`source/*.dc.html`).
+
+### Planned widgets
+
+Designed, not built yet. Each has its own spec:
+
+- **Screen time** ([spec](docs/design/screentime/SCREENTIME_DESIGN.md)):
+  average screen time per day this week, with a bar for each day.
+- **GIF** ([spec](docs/design/gif/GIFWIDGET_DESIGN.md)): plays a GIF from
+  a web address you paste in preferences. One widget, shown either square
+  or wide (the GitHub graph's size).
+
+| Widget | Light | Dark |
+|---|---|---|
+| Screen time | ![Screen time light](docs/design/screentime/references/png/screentime-light.png) | ![Screen time dark](docs/design/screentime/references/png/screentime-dark.png) |
+| GIF, square | ![GIF square light](docs/design/gif/references/png/gif-square-light.png) | ![GIF square dark](docs/design/gif/references/png/gif-square-dark.png) |
+| GIF, wide | ![GIF wide light](docs/design/gif/references/png/gif-wide-light.png) | ![GIF wide dark](docs/design/gif/references/png/gif-wide-dark.png) |
+
+The renders show a blurred surface; the built widgets use the project's
+solid cards instead.
 
 ## Requirements
 
