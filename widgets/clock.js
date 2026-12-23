@@ -8,6 +8,7 @@ import PangoCairo from 'gi://PangoCairo';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
+import { connectRepaint } from '../ui/drawing.js';
 import { formatClockTime, clockDigitFontSize } from '../lib/clockFormat.js';
 import { computeClockTicks } from '../lib/clockTicks.js';
 
@@ -59,7 +60,7 @@ export const ClockWidget = GObject.registerClass({
         // see stale metrics -- the overlap the design review found came from
         // trusting St.Label's CSS-driven font size at paint time.
         this._face = new St.DrawingArea({ style_class: 'gw-clock-label', x_expand: true, y_expand: true });
-        this._face.connect('repaint', area => this._repaint(area));
+        connectRepaint(this._face, area => this._repaint(area));
         this.actor.add_child(this._face);
 
         this.setCornerRadius(cornerRadius);

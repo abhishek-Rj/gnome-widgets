@@ -6,6 +6,7 @@ import PangoCairo from 'gi://PangoCairo';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
+import { connectRepaint } from '../ui/drawing.js';
 import { isWeekendColumn } from '../lib/calendarGrid.js';
 import { averageHours, averageParts, chartScale, barHeight } from '../lib/screenTime.js';
 
@@ -102,7 +103,7 @@ export const ScreenTimeWidget = GObject.registerClass({
         });
 
         this._face = new St.DrawingArea({ x_expand: true, y_expand: true });
-        this._face.connect('repaint', area => this._repaint(area));
+        connectRepaint(this._face, area => this._repaint(area));
         this.actor.add_child(this._face);
 
         this.setCornerRadius(cornerRadius);

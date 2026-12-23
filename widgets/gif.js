@@ -9,6 +9,7 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
+import { connectRepaint } from '../ui/drawing.js';
 import { statusText } from '../lib/gif.js';
 
 const DRAG_THRESHOLD_PX = 6;
@@ -114,12 +115,12 @@ export const GifWidget = GObject.registerClass({
         this._slot.add_child(this._picture);
 
         this._text = new St.DrawingArea();
-        this._text.connect('repaint', area => this._repaintIfShown(area, this._repaintText));
+        connectRepaint(this._text, area => this._repaintText(area));
         this._slot.add_child(this._text);
 
         // Separate from the text because it pulses while loading.
         this._badge = new St.DrawingArea();
-        this._badge.connect('repaint', area => this._repaintIfShown(area, this._repaintBadge));
+        connectRepaint(this._badge, area => this._repaintBadge(area));
         this._slot.add_child(this._badge);
 
         this.setCornerRadius(cornerRadius);
@@ -251,14 +252,6 @@ export const GifWidget = GObject.registerClass({
         this._badgeY = badgeY;
         this._badge.queue_repaint();
         this._text.queue_repaint();
-    }
-
-    // A widget that is switched off still gets repaints, for example when the
-    // theme changes, but has no font to draw with. Switching it on calls
-    // showStatus(), which draws it again.
-    _repaintIfShown(area, repaint) {
-        if (area.get_stage() !== null)
-            repaint.call(this, area);
     }
 
     _repaintBadge(area) {
