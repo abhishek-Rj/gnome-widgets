@@ -34,8 +34,9 @@ project differs from it.
 
 - Source: `~/.local/share/gnome-shell/session-active-history.json`, written by
   GNOME Shell's `timeLimitsManager.js`. It is a private format, not a public
-  API: a future GNOME version may change it. The extension only supports
-  GNOME 51, so check this again before adding a version.
+  API: a future GNOME version may change it. The format is
+  the same in GNOME 48 to 51; older versions keep no record, so the widget
+  stays at zero there. Check again before adding a version.
 - Format: an array of `{oldState, newState, wallTimeSecs}`; state 1 is active,
   0 is inactive. `wallTimeSecs` is Unix time in seconds.
 - An active period runs from an entry with `newState` 1 to the next entry with

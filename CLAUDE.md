@@ -207,5 +207,13 @@ current week, read once a minute from GNOME Shell's own private record,
 `~/.local/share/gnome-shell/session-active-history.json`
 (`lib/screenTime.js`, `ui/screenTimeHistory.js`, `widgets/screenTime.js`).
 Never write to that file. Its format is the same in 48 to 51; recheck it
-before supporting a new GNOME version. The longest day of the week sets the chart scale. Not yet
-live-verified (requires a session restart).
+before supporting a new GNOME version. The longest day of the week sets the chart scale. Rendered
+correctly in a headless GNOME Shell 51.2; not yet confirmed on the user's
+desktop.
+
+To check UI without a logout, run a throwaway Shell with its own `HOME`,
+`XDG_*` folders and `GSETTINGS_BACKEND=keyfile`, never the user's:
+`dbus-run-session -- gnome-shell --headless --wayland --no-x11
+--virtual-monitor 1000x640`, plus a helper extension that takes a
+`Shell.Screenshot` and calls `global.context.terminate()`. Dragging and
+real monitors still need the user.
