@@ -1,0 +1,81 @@
+# Screen time widget: design
+
+## Intent
+
+Show how many hours a day the user spends on this laptop, using the record
+GNOME already keeps, in the style of macOS Screen Time.
+
+The look is fixed by `docs/design/screentime/SCREENTIME_DESIGN.md` (the
+"visual spec"). This document covers what that spec left open and where this
+project differs from it.
+
+## Goals
+
+- Average per day this week, a bar for each day, today in blue.
+- Real history from the first launch, with no setup.
+- Same drag, position, corner radius and theme behaviour as the other widgets.
+
+## Non-goals
+
+- No tracker of our own, no per-app usage, no limits or reminders.
+- Never write to GNOME's file or change its screen time settings.
+
+## Approaches considered
+
+1. **Read GNOME's record (chosen by the user).** Past data is there at once
+   and matches what GNOME itself uses. It counts any time the session is not
+   idle, so it runs high while Caffeine blocks idle.
+2. **Our own idle tracker.** Not affected by Caffeine, but starts empty and
+   can miss time spent watching video. The user judged it a less accurate
+   picture of their hours.
+3. **ActivityWatch.** Needs a separate program installed.
+
+## Data
+
+- Source: `~/.local/share/gnome-shell/session-active-history.json`, written by
+  GNOME Shell's `timeLimitsManager.js`. It is a private format, not a public
+  API: a future GNOME version may change it. The extension only supports
+  GNOME 51, so check this again before adding a version.
+- Format: an array of `{oldState, newState, wallTimeSecs}`; state 1 is active,
+  0 is inactive. `wallTimeSecs` is Unix time in seconds.
+- An active period runs from an entry with `newState` 1 to the next entry with
+  `newState` 0. If the last entry is active, the period runs until now.
+- After a crash the file can hold two active entries in a row (18 repeats of
+  one kind or the other in the user's real file). The later one restarts the
+  period, so time the laptop was off is not counted. A repeated inactive entry
+  is ignored.
+- Entries later than now are ignored.
+- Periods are split at local midnight, using local dates rather than fixed
+  24-hour steps so clock changes stay correct.
+- The week starts on Sunday at local midnight.
+
+## States
+
+| Situation | Widget shows |
+|---|---|
+| Normal | As the visual spec |
+| File missing or empty | `0h 0m`, seven stubs, no average line |
+| File unreadable or malformed | The last good values; the error goes to the log |
+| A past day with no use | A stub, as for a future day |
+
+GNOME only records while Screen Time is on in Settings > Wellbeing
+(`org.gnome.desktop.screen-time-limits history-enabled`). The README says so.
+
+## Differences from the visual spec
+
+- Solid card, no blur (project-wide decision in `CLAUDE.md`).
+- Corner radius comes from the shared setting, not a fixed 22px.
+- Text is the bundled Inter Bold (`Inter 18pt`), forced in code as in the
+  calendar.
+- The week can roll over up to one minute after midnight, because the widget
+  refreshes once a minute like the calendar.
+
+## Settings
+
+- `screentime-enabled` (default off), `screentime-x`, `screentime-y`
+  (default -1). One "Screen time" switch in preferences.
+- First position: `(224, 412)`, to the right of the calendar.
+
+## Left to the builder
+
+Text baselines and sub-pixel placement, checked against the reference renders.

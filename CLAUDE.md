@@ -36,6 +36,10 @@ Read the matching spec and its `*_CLAUDE.md` before working on either.
 Both specs ask for an always-on blur with no solid fallback; the
 project-wide solid-card decision below wins over that.
 
+Decided with the user for the GIF widget, overriding its spec: the GIF is
+a local file chosen in preferences, never downloaded. Frames are resized
+once and kept in memory, not saved to disk. Build it after screen time.
+
 ## Architecture (decided)
 
 - One unified extension (`gnome-widgets@abhishekraj.xyz`), not one per

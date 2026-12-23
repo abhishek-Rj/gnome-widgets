@@ -59,8 +59,9 @@ Designed, not built yet. Each has its own spec:
 
 - **Screen time** ([spec](docs/design/screentime/SCREENTIME_DESIGN.md)):
   average screen time per day this week, with a bar for each day.
-- **GIF** ([spec](docs/design/gif/GIFWIDGET_DESIGN.md)): plays a GIF from
-  a web address you paste in preferences. One widget, shown either square
+- **GIF** ([spec](docs/design/gif/GIFWIDGET_DESIGN.md)): plays a GIF
+  file from your computer; you choose the file in preferences. (The spec
+  describes web links; that part was dropped.) One widget, shown either square
   or wide (the GitHub graph's size).
 
 | Widget | Light | Dark |
