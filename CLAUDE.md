@@ -107,8 +107,9 @@ defaults:
   documented opt-in: `ui/card.js` gives each card the class
   `bms-popup-blur-target`, and Blur my Shell adds `bms-popup-blurred`
   while it is blurring behind it. Only then does `stylesheet.css` use the
-  see-through colors (0.88 light, 0.84 dark, chosen so secondary text
-  keeps 4.5:1 contrast on any wallpaper). The opt-in is meant for popups
+  see-through colors (0.75 light, 0.35 dark). 0.88/0.84 was tried first;
+  the user could not see any blur. Secondary text is harder to read on
+  very bright wallpapers as a result. The opt-in is meant for popups
   and follows its "Popups" settings; it reaches our cards because it
   also scans `global.window_group`. Do not copy its code (GPL-3, ours is
   MIT) or use its internals (`global.blur_my_shell`).

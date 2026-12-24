@@ -31,15 +31,15 @@
 
 /* Blur my Shell adds bms-popup-blurred while it is blurring behind a card, so
    without it the solid colors above stay. Its own rules remove the background
-   and the edge line, hence !important. At these opacities secondary text
-   keeps a contrast of 4.5 to 1 on any wallpaper. */
+   and the edge line, hence !important. Dark can be much clearer than light because
+   Blur my Shell's default style already darkens the wallpaper. */
 .gw-card.gw-theme-light.bms-popup-blurred {
-    background-color: rgba(255, 255, 255, 0.88) !important;
+    background-color: rgba(255, 255, 255, 0.75) !important;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.70) !important;
 }
 
 .gw-card.gw-theme-dark.bms-popup-blurred {
-    background-color: rgba(28, 30, 32, 0.84) !important;
+    background-color: rgba(28, 30, 32, 0.35) !important;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
 }
 

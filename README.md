@@ -18,7 +18,7 @@ visible, at the same layer as desktop icons.
 - Cards are solid-color by default. If the
   [Blur my Shell](https://extensions.gnome.org/extension/3193/blur-my-shell/)
   extension is enabled, with blur for popups turned on, they become
-  slightly see-through with the wallpaper blurred behind them. The
+  see-through with the wallpaper blurred behind them. The
   strength follows its "Popups" settings.
 - Widgets are freely draggable anywhere on the desktop; position is
   persisted to GSettings and restored on login.
