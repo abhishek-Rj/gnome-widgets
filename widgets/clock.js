@@ -8,7 +8,6 @@ import PangoCairo from 'gi://PangoCairo';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
-import { CARD_STYLE_CLASS } from '../ui/card.js';
 import { connectRepaint } from '../ui/drawing.js';
 import { formatClockTime, clockDigitFontSize } from '../lib/clockFormat.js';
 import { computeClockTicks } from '../lib/clockTicks.js';
@@ -45,7 +44,7 @@ export const ClockWidget = GObject.registerClass({
         this._actorStart = null;
 
         this.actor = new St.Widget({
-            style_class: CARD_STYLE_CLASS,
+            style_class: 'gw-card',
             layout_manager: new Clutter.BinLayout(),
             reactive: true,
             width: CARD_SIZE,

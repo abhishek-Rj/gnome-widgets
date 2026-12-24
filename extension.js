@@ -125,6 +125,9 @@ export default class GnomeWidgetsExtension extends Extension {
         if (this._gifVisible)
             this._overlay.addWidget(this._gif.actor, gifX, gifY);
 
+        this._applyBlur();
+        this._blurChangedId = this._settings.connect('changed::blur-enabled', () => this._applyBlur());
+
         this._positionChangedId = this._clock.connect('position-changed', (_clock, px, py) => {
             this._settings.set_int('clock-x', px);
             this._settings.set_int('clock-y', py);
@@ -514,7 +517,14 @@ export default class GnomeWidgetsExtension extends Extension {
         }
     }
 
+    _applyBlur() {
+        const widgets = [this._clock, this._github, this._photo, this._calendar, this._screenTime, this._gif];
+        this._overlay.setBlur(widgets.map(widget => widget.actor), this._settings.get_boolean('blur-enabled'));
+    }
+
     disable() {
+        this._settings.disconnect(this._blurChangedId);
+        this._blurChangedId = null;
         this._settings.disconnect(this._radiusChangedId);
         this._radiusChangedId = null;
         this._settings.disconnect(this._enabledChangedId);

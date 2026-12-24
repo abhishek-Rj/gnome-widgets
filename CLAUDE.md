@@ -104,8 +104,8 @@ defaults:
   light). Corner rounding still works, now via plain CSS `border-radius`
   (no blur to fight with, so no custom mask/clip effect is needed either).
 - Blur came back, at the user's request, through Blur my Shell's
-  documented opt-in: `ui/card.js` gives each card the class
-  `bms-popup-blur-target`, and Blur my Shell adds `bms-popup-blurred`
+  documented opt-in: `ui/overlay.js` gives each card the class
+  `bms-popup-blur-target` while `blur-enabled` is on (default), and Blur my Shell adds `bms-popup-blurred`
   while it is blurring behind it. Only then does `stylesheet.css` use the
   see-through colors (0.75 light, 0.35 dark). 0.88/0.84 was tried first;
   the user could not see any blur. Secondary text is harder to read on

@@ -88,6 +88,13 @@ export default class GnomeWidgetsPrefs extends ExtensionPreferences {
         });
         appearanceGroup.add(radiusRow);
         settings.bind('corner-radius', radiusRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+
+        const blurRow = new Adw.SwitchRow({
+            title: 'Blur',
+            subtitle: 'Needs the Blur my Shell extension. Without it, cards are solid.',
+        });
+        appearanceGroup.add(blurRow);
+        settings.bind('blur-enabled', blurRow, 'active', Gio.SettingsBindFlags.DEFAULT);
     }
 
     _createGifGroup(window, settings) {

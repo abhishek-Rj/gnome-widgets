@@ -18,6 +18,10 @@
       <default>16</default>
       <summary>Corner radius, in pixels, shared by every widget's card</summary>
     </key>
+    <key name="blur-enabled" type="b">
+      <default>true</default>
+      <summary>Whether the cards are blurred, when Blur my Shell is enabled</summary>
+    </key>
     <key name="github-enabled" type="b">
       <default>false</default>
       <summary>Whether the GitHub contribution graph widget is shown</summary>

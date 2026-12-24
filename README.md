@@ -19,7 +19,8 @@ visible, at the same layer as desktop icons.
   [Blur my Shell](https://extensions.gnome.org/extension/3193/blur-my-shell/)
   extension is enabled, with blur for popups turned on, they become
   see-through with the wallpaper blurred behind them. The
-  strength follows its "Popups" settings.
+  strength follows its "Popups" settings, and the Blur switch in the
+  preferences turns it off for the widgets only.
 - Widgets are freely draggable anywhere on the desktop; position is
   persisted to GSettings and restored on login.
 - A central preferences panel (checkbox list) controls which widgets

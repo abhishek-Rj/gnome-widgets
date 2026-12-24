@@ -4,7 +4,6 @@ import GObject from 'gi://GObject';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
-import { CARD_STYLE_CLASS } from '../ui/card.js';
 import { photoInnerRadius, photoLayerStyle } from '../lib/photoRotation.js';
 
 const DRAG_THRESHOLD_PX = 6;
@@ -43,7 +42,7 @@ export const PhotoBoothWidget = GObject.registerClass({
         this._cornerRadius = cornerRadius;
 
         this.actor = new St.Widget({
-            style_class: CARD_STYLE_CLASS,
+            style_class: 'gw-card',
             layout_manager: new Clutter.FixedLayout(),
             reactive: true,
             width: CARD_SIZE,
