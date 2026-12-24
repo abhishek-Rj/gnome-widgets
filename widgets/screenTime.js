@@ -6,6 +6,7 @@ import PangoCairo from 'gi://PangoCairo';
 import { exceedsDragThreshold } from '../lib/dragLogic.js';
 import { rectsOverlap } from '../lib/overlap.js';
 import { getOccupiedRects } from '../ui/ding.js';
+import { CARD_STYLE_CLASS } from '../ui/card.js';
 import { connectRepaint } from '../ui/drawing.js';
 import { isWeekendColumn } from '../lib/calendarGrid.js';
 import { averageHours, averageParts, chartScale, barHeight } from '../lib/screenTime.js';
@@ -94,7 +95,7 @@ export const ScreenTimeWidget = GObject.registerClass({
         this._hours = new Array(new Date().getDay() + 1).fill(0);
 
         this.actor = new St.Widget({
-            style_class: 'gw-card',
+            style_class: CARD_STYLE_CLASS,
             layout_manager: new Clutter.BinLayout(),
             reactive: true,
             width: CARD_SIZE,

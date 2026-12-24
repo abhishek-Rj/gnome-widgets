@@ -2,7 +2,7 @@
 
 macOS-style floating desktop widgets for GNOME Shell: a clock, a GitHub
 contribution graph, a photo booth, a calendar, your screen time, and a
-GIF player — solid-color cards that live directly on the desktop, always
+GIF player — cards that live directly on the desktop, always
 visible, at the same layer as desktop icons.
 
 > **Status:** early development. Foundation, Clock, GitHub contribution
@@ -15,9 +15,11 @@ visible, at the same layer as desktop icons.
 - Widgets render as actors attached to GNOME Shell's background layer
   (`Main.layoutManager._backgroundGroup`), so they sit *behind* normal
   windows, like desktop icons — not in a slide-out panel.
-- Cards are solid-color, not blurred — `Shell.BlurEffect` broke in
-  combination with corner rounding on the dev system, so blur was
-  dropped (see `CLAUDE.md`).
+- Cards are solid-color by default. If the
+  [Blur my Shell](https://extensions.gnome.org/extension/3193/blur-my-shell/)
+  extension is enabled, with blur for popups turned on, they become
+  slightly see-through with the wallpaper blurred behind them. The
+  strength follows its "Popups" settings.
 - Widgets are freely draggable anywhere on the desktop; position is
   persisted to GSettings and restored on login.
 - A central preferences panel (checkbox list) controls which widgets
@@ -51,8 +53,8 @@ on a stand-in wallpaper):
 | GIF, square ([spec](docs/design/gif/GIFWIDGET_DESIGN.md)) | ![GIF square light](docs/design/gif/references/png/gif-square-light.png) | ![GIF square dark](docs/design/gif/references/png/gif-square-dark.png) |
 | GIF, wide | ![GIF wide light](docs/design/gif/references/png/gif-wide-light.png) | ![GIF wide dark](docs/design/gif/references/png/gif-wide-dark.png) |
 
-The renders show a blurred surface; the built widgets use the project's
-solid cards instead.
+The renders show a blurred surface; the built widgets are blurred only
+with Blur my Shell, and use solid cards without it.
 
 ## Requirements
 

@@ -3,7 +3,7 @@
 GNOME Shell extension(s) that bring macOS-style ("Macintosh"/Notification
 Center era) floating widgets to the GNOME desktop: a clock, a GitHub
 contribution graph, a photo booth, a calendar, screen time, and a GIF
-player — solid-color cards inspired by macOS widget design.
+player — cards inspired by macOS widget design.
 
 ## Environment
 
@@ -38,7 +38,8 @@ After v1:
 
 Read the matching spec and its `*_CLAUDE.md` before changing either.
 Both specs ask for an always-on blur with no solid fallback; the
-project-wide solid-card decision below wins over that.
+project-wide card decision below (blur only through Blur my Shell, solid
+otherwise) wins over that.
 
 Decided with the user for the GIF widget, overriding its spec: the GIF is
 a local file chosen in preferences, never downloaded. Frames are resized
@@ -52,8 +53,8 @@ once and kept in memory, not saved to disk.
   — same layer as desktop icons, behind normal windows. Not a
   slide-out panel, not `addChrome()` (that's the UI/overlay layer,
   above windows).
-- Blur is dropped project-wide (see Visual design below) — cards are
-  solid-color, not translucent-over-blur.
+- Blur is optional and comes from the Blur my Shell extension (see
+  Visual design below). Without it, cards are solid-color.
 - Widgets are **freely draggable anywhere** on the desktop (always-live
   dragging, no separate "rearrange mode"); position persists to
   GSettings and is restored on login.
@@ -95,13 +96,22 @@ defaults:
 - Build order stays Clock → GitHub graph → Photo booth → Calendar; the
   design package's suggested Clock → Calendar → Graph → Photo was not
   adopted.
-- Blur is dropped entirely, project-wide; the design package's
+- Our own blur is dropped, project-wide; the design package's
   "translucent surface, background blur always on, no opaque variant"
   rule was not adopted. `Shell.BlurEffect` turned out to break on this
   system in ways not worth continuing to chase (see `docs/design/DESIGN.md`
   section 1) — cards are solid-color instead (`#1f1f1f` dark, `#f2f2f2`
   light). Corner rounding still works, now via plain CSS `border-radius`
   (no blur to fight with, so no custom mask/clip effect is needed either).
+- Blur came back, at the user's request, through Blur my Shell's
+  documented opt-in: `ui/card.js` gives each card the class
+  `bms-popup-blur-target`, and Blur my Shell adds `bms-popup-blurred`
+  while it is blurring behind it. Only then does `stylesheet.css` use the
+  see-through colors (0.88 light, 0.84 dark, chosen so secondary text
+  keeps 4.5:1 contrast on any wallpaper). The opt-in is meant for popups
+  and follows its "Popups" settings; it reaches our cards because it
+  also scans `global.window_group`. Do not copy its code (GPL-3, ours is
+  MIT) or use its internals (`global.blur_my_shell`).
 
 Everything else in the design package (colors, typography, exact
 geometry, the clock's tick-ring coordinates, theme behavior) applies as
@@ -138,9 +148,8 @@ in `docs/design/clock/CLOCK_DESIGN.md` directly:
   left a visible artifact at the corners or silently stopped blurring
   anything (two different custom masking/clip approaches were tried and
   live-tested; the second one made the whole widget invisible on
-  restart). Cards are solid-color now — simpler, and there was no
-  further low-risk approach left to try without another live-test
-  round-trip.
+  restart). Do not go back to `Shell.BlurEffect`; Blur my Shell rounds
+  the blur in its own shader, which is why that way works.
 
 ## Project layout
 

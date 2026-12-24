@@ -16,6 +16,9 @@ The wallpaper in the PNGs is only a stand in so the translucent surface has some
   invisible after a second fix attempt), so cards are solid-color
   instead (`#1f1f1f` dark, `#f2f2f2` light) with no blur at all. See
   `CLAUDE.md`'s Visual design section.
+  **Later:** blur is back when the Blur my Shell extension is enabled;
+  cards are then 0.88 (light) and 0.84 (dark) opaque. Without it they
+  stay solid.
 - Content is minimal. The graph shows only dots. The clock shows only digits and ticks. No decorative labels, names or icons anywhere.
 
 ## 2. Theme behaviour
